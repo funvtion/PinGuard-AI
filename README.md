@@ -1,13 +1,84 @@
-# PinGuard AI · 数字接口电气兼容性审查助手
+# PinGuard AI · 引脚电气兼容性审查助手
 
 #嘉立创EDA AI生态热身赛
 
-面向嘉立创 EDA 专业版的 AI Agent 赛道项目。目标是沿原理图网络逐对核验驱动与接收引脚，给出可追溯的电气证据，并在工程副本中复验修复。
+**AI Agent 赛道 · 嘉立创 EDA 专业版**　[演示视频](docs/video.md) · [目标验收表](docs/acceptance.md) · [模型验证记录](docs/agent.md) · [赛事官网](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
 
-## 立项目标
+一条 UART 线的逻辑高电平裕量可以为正，同时接收端已经过压。PinGuard 让 Codex 沿实际网络核对端点，分别检查逻辑门限、耐压、掉电、驱动和开漏上拉。模型选择检查、试算或副本修改工具，Python 返回可复算的证据。资料不足时标为待核实。
 
-- 从 EDA 导出的网表提取连接，外部引脚档案声明器件工作条件。未知参数必须暴露给用户。
-- 覆盖电平、过压、推挽冲突、上拉、驱动电流、掉电风险。计算交给规则引擎。
-- 让模型选择检查工具和修复方案，经用户确认后输出修改副本与前后对照。
-- 以正常、故障和信息不足的工程验证，并提供中文复现步骤、验收表和演示。
+## 快速运行
 
+需要 Python 3.10+ 和 Git。检查工具只用标准库，Windows 可将 python 换成 py -3。所有命令在仓库根目录运行。
+
+```sh
+git clone https://github.com/funvtion/PinGuard-AI.git
+cd PinGuard-AI
+python -m unittest discover -s tests
+python pinguard.py examples/mixed.net examples/mixed.json --html review.html
+```
+
+浏览器打开 review.html，可按网络、位号或告警码搜索。输出文件必须使用新名称。JSON 中 total_networks 为读到的网络总数，reviewed 为实际检查数。空 findings 只表示在声明条件内未触发当前规则。
+
+### 以 Agent 模式工作
+
+在 Codex 打开仓库，将下面的任务发给宿主。开发者也可把 skills/pinguard 复制到自己的 Skills 目录，仍在仓库根目录运行。使用模型须具备相应宿主访问权限。涉及私有工程时先确认允许向宿主提供哪些数据。
+
+> 请读取 skills/pinguard/SKILL.md。检查 examples/mixed.net 与 examples/mixed.json，解释 UART 的电气风险，比较 IRQ 上拉的电源选择。再检查 examples/v3 与 examples/slow.json。仅允许修改新建的 out/fixed 教学副本，重新打开验证并说明尚未覆盖的风险。
+
+[本次由 OpenAI GPT-6 通过 Codex 调用的运行记录](docs/agent.md)。以下命令可以跳过自然语言交互，逐步复核计算。
+
+## 四个可运行案例
+
+```sh
+python pinguard.py examples/clean.net examples/clean.json
+python pinguard.py examples/mixed.net examples/mixed.json
+python pinguard.py examples/mixed.net examples/mixed.json --net IRQ --plan
+python pinguard.py examples/mixed.net examples/mixed.json --net UART --plan
+python pinguard.py examples/unknown.net examples/unknown.json
+python pinguard.py examples/v3 --net SDA --parts
+python pinguard.py examples/v3 examples/slow.json
+python pinguard.py examples/v3 examples/slow.json --net SDA --apply-copy out/fixed
+python pinguard.py out/fixed/project out/fixed/profile.json
+```
+
+| 案例 | 预期结果 |
+|---|---|
+| clean | UART 高、低裕量分别为 0.6、0.4 V，无告警 |
+| mixed | OVER、BACKFEED、CONFLICT、DRIVE、FLOAT、NO_PULL。IRQ 试算保留 3.3 V 和 2.2 kΩ，拒绝 5 V。UART 给出待核对的方向控制转换器 |
+| unknown | U2.2 缺少资料，标记 UNKNOWN，不自动修复 |
+| slow | SDA 上升时间 847.3 ns，大于 300 ns。R1 由 10 kΩ 改为 1.8 kΩ 后读回 152.514 ns |
+
+[输入生成脚本](examples/build.py)使用教学假设。v3 是精简的 V3 记录片段，用于文件级回归，不是完整可打开的桌面工程。再次执行修改请同时更换最后两行的输出目录。原件不会被覆盖。
+
+## 用真实工程复验
+
+从 [嘉立创官方查看器仓库](https://github.com/easyeda/easyeda-viewer/tree/f7d4487768be0a56b4746c58dae6e3b0e3e2089a/samples/X86-PC-eprj3) 获取固定版本示例，源码仓库不再分发该板。
+
+```sh
+git clone --filter=blob:none --sparse https://github.com/easyeda/easyeda-viewer.git ../viewer_ref
+git -C ../viewer_ref sparse-checkout set samples/X86-PC-eprj3
+git -C ../viewer_ref checkout f7d4487768be0a56b4746c58dae6e3b0e3e2089a
+python board.py ../viewer_ref/samples/X86-PC-eprj3
+python pinguard.py ../viewer_ref/samples/X86-PC-eprj3 --net SMB_DATA_RESUME --parts
+python pinguard.py ../viewer_ref/samples/X86-PC-eprj3 examples/x86.json
+```
+
+预期读到 1,103 个网络、5,736 个已连接端点。选查的 SMB_DATA_RESUME 包含 PCH2.AE54、Q50.3、YR54.2，YR54 继承 2.2 kΩ。未给出 PCH 与 MOS 管工况，两个端点均待核实。只读验证不改官方工程。
+
+### 接入自己的设计
+
+1. 保存并同步原理图到 PCB，关闭编辑器后使用离线备份。输入可以是 .eprj3 入口文件、含 pcb 子目录的项目目录、单个 .epcb2 或 UTF-8 Protel2 括号分组网表。多板时直接传具体 .epcb2，只读审查。连接依据 PCB PAD_NET 或网表，不从线段推断，未同步的原理图变化不会反映在 PCB。
+2. 执行 `python pinguard.py BOARD` 列出网络。V3 项目可用 `--net 网络名 --parts` 追踪器件。按 [档案示例](examples/slow.json) 为目标网络声明参数。连接来自工程，电气规格来自用户核对的数据手册，不能用示例值替代。
+3. 执行 `python pinguard.py BOARD PROFILE --html result.html`。对单网络追加 `--net NAME --plan` 可代替 --html 进行内存试算。仅将当前网络的合格候选交给设计者复核。
+4. 已确认的单个上拉电阻才可用 --apply-copy。仅支持独立 V3 目录中具有唯一显式 Value、阻值与档案一致的电阻。复制前确保目录只含该工程。输出包括 project 和 profile.json。新添电阻、移动电源和电平转换电路只做建议或试算，不自动布线。修改后必须核对器件型号、BOM、PCB、容差、同步状态与实测波形。
+
+### 档案和计算约定
+
+- signals 以网络名为键，pins 以 位号.引脚 为键。source 记录数据手册版本、页码、温度、供电与负载条件，缺失信息用空对象。rails 为实际电源网络名到电压的映射。
+- out 推挽输出声明 voh、vol、peak、ioh、iol。od 开漏声明 vol、iol、abs。in 输入声明 vih、vil、abs、load。电压单位 V，电流用 mA 正数，load 取高低状态最坏输入电流绝对值。off 表示审查掉电情形，ioff_safe 仅在已验证时设为 true。pull 指定另一端 other 和 ohm。开漏网络另填 pf 和 rise_ns。
+- 高、低裕量分别取 VOH(min) − VIH(min)、VIL(max) − VOL(max)。peak 与 abs 独立比较。并联上拉按等效电阻处理，使用 30% 到 70% 的理想 RC 上升时间 0.8473 × R × C。阻值下限考虑灌电流余量，上限同时考虑上升时间及负载压降。候选从区间内的 E12 标称值选取。
+- 限于共地、非负电压的静态单端数字接口。未覆盖传输线、负瞬态、动态复用、传播延时、复杂双向总线、元件容差及热效应。推挽并联、掉电提示需要结合实际使能时序复核。报告不能替代硬件签核。
+
+参考：[V3 文件格式](https://github.com/easyeda/easyeda-client-cli/blob/main/easyeda-format.md) · [网表导出](https://prodocs.lceda.cn/cn/schematic/export-netlist/) · [TI 上拉计算 SLVA689](https://www.ti.com/lit/an/slva689/slva689.pdf) · [SN74LVC1T45](https://www.ti.com/product/SN74LVC1T45) · [PCA9306](https://www.ti.com/product/PCA9306)
+
+源代码采用 [MIT 许可](LICENSE)。外部工程及数据手册遵循各自权利声明。
