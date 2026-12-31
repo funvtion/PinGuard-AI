@@ -61,11 +61,14 @@ def check(board, profile):
         od = [(p, a) for p, a in drivers if a["role"] == "od"]
         if len(drivers) > 1 and pp:
             flag("CONFLICT", ", ".join(p for p, _ in drivers), "核实互斥使能或改用开漏总线")
-        if not drivers and not pulls:
+        incomplete = any(i["code"] in {"UNKNOWN","DISCONNECTED"} for i in issues)
+        if pulls and not drivers and not incomplete:
+            flag("UNKNOWN", name, "仅有偏置，需确认是否存在外部驱动")
+        if not drivers and not pulls and not incomplete:
             flag("FLOAT", name, "确认外部驱动或添加偏置")
-        if od and not pulls:
+        if od and not pulls and not incomplete:
             flag("NO_PULL", name, "添加到兼容电源域的上拉电阻")
-        if not inputs:
+        if not inputs and not incomplete:
             flag("UNKNOWN", name, "缺少输入端档案")
         if len({v for _, v, _ in pulls}) > 1 or (pp and pulls):
             flag("MIXED", str(pulls), "检查跨电源域回灌及偏置电流")
@@ -75,7 +78,7 @@ def check(board, profile):
             for p, v in high:
                 if v > b["abs"]:
                     flag("OVER", f"{p} → {q}  {v:g} V > {b['abs']:g} V", "改用兼容电源或带方向控制的电平转换器")
-                if b.get("off") and not b.get("ioff_safe") and v > 0:
+                if b.get("off") and b.get("ioff_safe") is not True and v > 0:
                     flag("BACKFEED", f"{p} → {q} 掉电仍有 {v:g} V", "核实掉电容忍规格或增加隔离")
         for p, a in drivers:
             sink = load + sum(max(0, v-a["vol"])*1000/r for _, v, r in pulls)

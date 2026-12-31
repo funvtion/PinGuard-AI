@@ -61,7 +61,7 @@ def repair(src, profile, net, dest):
     if not plan:
         raise ValueError("没有可自动应用的单电阻修改")
     ref = plan["pin"].rsplit(".", 1)[0]
-    if not re.fullmatch("R[0-9]+", ref):
+    if not re.fullmatch("[A-Z]*R[0-9]+", ref):
         raise ValueError("仅支持独立电阻")
     revised = deepcopy(profile)
     attr = revised["signals"][net]["pins"][plan["pin"]]
@@ -70,6 +70,8 @@ def repair(src, profile, net, dest):
         staged = Path(tmp)/"project"
         shutil.copytree(root, staged)
         file, lines, i, data = locate(staged, ref)
+        if not data["value"]:
+            raise ValueError("继承库阻值需要人工换料")
         if resistor(data["value"]) != attr["ohm"]:
             raise ValueError("档案阻值与工程不一致")
         data["value"] = str(plan["ohm"])

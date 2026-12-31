@@ -13,10 +13,17 @@ def run():
     parser.add_argument("board")
     parser.add_argument("profile", nargs="?")
     parser.add_argument("--net")
+    parser.add_argument("--parts", action="store_true")
     parser.add_argument("--apply-copy", metavar="NEW_DIR")
     parser.add_argument("--html", metavar="NEW_FILE")
     args = parser.parse_args()
     board = read_board(args.board)
+    if args.parts:
+        if not args.net or args.profile or args.apply_copy or args.html:
+            parser.error("--parts 仅用于单网络的工程查询")
+        from schematic import inspect_parts
+        pins = board[args.net]
+        return dict(net=args.net, pins=pins, parts=inspect_parts(args.board, {p.rsplit(".",1)[0] for p in pins}))
     if not args.profile:
         if args.apply_copy or args.html:
             parser.error("请提供档案")
