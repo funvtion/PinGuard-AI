@@ -1,0 +1,67 @@
+{
+  "original": "examples/mixed.net",
+  "added": {
+    "IRQ": "R1.1",
+    "VDD": "R1.2"
+  },
+  "before": {
+    "pins": [
+      "U1.5",
+      "U2.5"
+    ],
+    "findings": [
+      {
+        "code": "NO_PULL",
+        "evidence": "IRQ",
+        "action": "添加到兼容电源域的上拉电阻"
+      }
+    ],
+    "margins": [
+      {
+        "driver": "U1.5",
+        "receiver": "U2.5",
+        "nmh": null,
+        "nml": 0.4
+      }
+    ]
+  },
+  "after": {
+    "pins": [
+      "R1.1",
+      "U1.5",
+      "U2.5"
+    ],
+    "findings": [],
+    "margins": [
+      {
+        "driver": "U1.5",
+        "receiver": "U2.5",
+        "nmh": 0.978,
+        "nml": 0.4
+      }
+    ],
+    "rise_ns": 149.125,
+    "integer_range_ohm": [
+      970,
+      4425
+    ],
+    "range_ohm": [
+      969.9,
+      4425.823
+    ]
+  },
+  "remaining": {
+    "UART": [
+      "OVER",
+      "BACKFEED"
+    ],
+    "CLK": [
+      "CONFLICT",
+      "DRIVE",
+      "DRIVE"
+    ],
+    "EN": [
+      "FLOAT"
+    ]
+  }
+}

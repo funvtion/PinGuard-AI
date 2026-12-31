@@ -1,0 +1,93 @@
+{
+  "client": "4.1.148.7025a4ca",
+  "page": "ADL S PCH 600 ESPIGPIO",
+  "net": "SMB_DATA_RESUME",
+  "ref": "YR54",
+  "before": {
+    "pins": [
+      "PCH2.AE54",
+      "Q50.3",
+      "YR54.2"
+    ],
+    "findings": [
+      {
+        "code": "SLOW",
+        "evidence": "335.53 ns > 300 ns",
+        "action": "减小等效上拉阻值或总线电容"
+      }
+    ],
+    "margins": [
+      {
+        "driver": "PCH2.AE54",
+        "receiver": "Q50.3",
+        "nmh": 0.978,
+        "nml": 0.4
+      }
+    ],
+    "rise_ns": 335.531,
+    "integer_range_ohm": [
+      970,
+      1967
+    ],
+    "range_ohm": [
+      969.9,
+      1967.033
+    ],
+    "unprofiled": [],
+    "references": {},
+    "limit": 300,
+    "pf": 180,
+    "pulls": [
+      {
+        "ref": "YR54",
+        "rail": "+3V3_DUAL",
+        "ohm": 2200.0,
+        "value": "2.2kΩ"
+      }
+    ],
+    "candidate": {
+      "pin": "YR54.2",
+      "ohm": 1500
+    }
+  },
+  "after": {
+    "pins": [
+      "PCH2.AE54",
+      "Q50.3",
+      "YR54.2"
+    ],
+    "findings": [],
+    "margins": [
+      {
+        "driver": "PCH2.AE54",
+        "receiver": "Q50.3",
+        "nmh": 0.985,
+        "nml": 0.4
+      }
+    ],
+    "rise_ns": 228.771,
+    "integer_range_ohm": [
+      970,
+      1967
+    ],
+    "range_ohm": [
+      969.9,
+      1967.033
+    ],
+    "unprofiled": [],
+    "references": {},
+    "limit": 300,
+    "pf": 180,
+    "pulls": [
+      {
+        "ref": "YR54",
+        "rail": "+3V3_DUAL",
+        "ohm": 1500.0,
+        "value": "1500"
+      }
+    ]
+  },
+  "unchanged_networks": 1103,
+  "reopened": true,
+  "warning": "教学副本 · 重开后 Source 与网表均为 1500 Ω。未更换料号，禁止用于生产。"
+}

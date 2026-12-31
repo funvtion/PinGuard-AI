@@ -58,12 +58,16 @@ return updated.properties.Value;
 """
 
 
-def scenario(board,value):
+def training_profile(value):
     spec=json.loads((ROOT/'examples/slow.json').read_text(encoding='utf8'))['signals']['SDA']
     pins=spec["pins"]
     spec.update(pf=180,pins={"PCH2.AE54":pins["U1.1"],"Q50.3":pins["U2.2"],
                             "YR54.2":dict(pins["R1.1"],other="YR54.1",ohm=resistor(value))})
-    return check(board,dict(signals={NET:spec},rails={"+3V3_DUAL":3.3}))[NET]
+    return dict(signals={NET:spec},rails={"+3V3_DUAL":3.3})
+
+
+def scenario(board,value):
+    return check(board,training_profile(value))[NET]
 
 
 def test_copy(sid,entry):

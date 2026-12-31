@@ -1,0 +1,695 @@
+{
+  "nucleo": {
+    "summary": {
+      "items": [
+        {
+          "net": "SDA",
+          "priority": 0,
+          "label": "优先核查",
+          "codes": [
+            "OVER",
+            "SLOW"
+          ],
+          "findings": [
+            {
+              "code": "OVER",
+              "evidence": "R1.1 → U2.5  5 V > 4.3 V",
+              "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+            },
+            {
+              "code": "SLOW",
+              "evidence": "318.585 ns > 300 ns",
+              "action": "减小等效上拉阻值或总线电容"
+            }
+          ],
+          "pins": [
+            "CN5.9",
+            "R1.1",
+            "U2.5"
+          ],
+          "tool": "compare"
+        },
+        {
+          "net": "A0",
+          "priority": 0,
+          "label": "优先核查",
+          "codes": [
+            "OVER"
+          ],
+          "findings": [
+            {
+              "code": "OVER",
+              "evidence": "GEN.1 → CN8.1  5 V > 4 V",
+              "action": "核对驱动电压，必要时使用电平转换器"
+            }
+          ],
+          "pins": [
+            "CN8.1",
+            "GEN.1"
+          ],
+          "tool": "compare"
+        },
+        {
+          "net": "SCL",
+          "priority": 2,
+          "label": "性能与逻辑",
+          "codes": [
+            "SLOW"
+          ],
+          "findings": [
+            {
+              "code": "SLOW",
+              "evidence": "847.3 ns > 300 ns",
+              "action": "减小等效上拉阻值或总线电容"
+            }
+          ],
+          "pins": [
+            "CN5.10",
+            "R2.1",
+            "U2.6"
+          ],
+          "tool": "compare"
+        }
+      ],
+      "plans": {
+        "SDA": {
+          "net": "SDA",
+          "baseline": {
+            "pins": [
+              "CN5.9",
+              "R1.1",
+              "U2.5"
+            ],
+            "findings": [
+              {
+                "code": "OVER",
+                "evidence": "R1.1 → U2.5  5 V > 4.3 V",
+                "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+              },
+              {
+                "code": "SLOW",
+                "evidence": "318.585 ns > 300 ns",
+                "action": "减小等效上拉阻值或总线电容"
+              }
+            ],
+            "margins": [
+              {
+                "driver": "CN5.9",
+                "receiver": "U2.5",
+                "nmh": 2.6853,
+                "nml": 0.59
+              }
+            ],
+            "rise_ns": 318.585,
+            "integer_range_ohm": [
+              2192,
+              4425
+            ],
+            "range_ohm": [
+              2191.52,
+              4425.823
+            ]
+          },
+          "trials": [
+            {
+              "rail": "V3V3",
+              "accepted": true,
+              "pin": "R1.1",
+              "other": "R1.2",
+              "ohm": 2700,
+              "verified": {
+                "pins": [
+                  "CN5.9",
+                  "R1.1",
+                  "U2.5"
+                ],
+                "findings": [],
+                "margins": [
+                  {
+                    "driver": "CN5.9",
+                    "receiver": "U2.5",
+                    "nmh": 0.9873,
+                    "nml": 0.59
+                  }
+                ],
+                "rise_ns": 183.017,
+                "integer_range_ohm": [
+                  1382,
+                  4425
+                ],
+                "range_ohm": [
+                  1381.61,
+                  4425.823
+                ]
+              },
+              "volts": 3.3
+            },
+            {
+              "rail": "V5",
+              "accepted": false,
+              "probe_ohm": 4700,
+              "reasons": [
+                {
+                  "code": "OVER",
+                  "evidence": "R1.1 → U2.5  5 V > 4.3 V",
+                  "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+                },
+                {
+                  "code": "SLOW",
+                  "evidence": "318.585 ns > 300 ns",
+                  "action": "减小等效上拉阻值或总线电容"
+                }
+              ],
+              "volts": 5
+            }
+          ],
+          "translator_review": [
+            "PCA9306：仅作 I²C/SMBus 候选，核对双侧上拉、VREF、EN 和电容"
+          ]
+        },
+        "A0": {
+          "net": "A0",
+          "baseline": {
+            "pins": [
+              "CN8.1",
+              "GEN.1"
+            ],
+            "findings": [
+              {
+                "code": "OVER",
+                "evidence": "GEN.1 → CN8.1  5 V > 4 V",
+                "action": "核对驱动电压，必要时使用电平转换器"
+              }
+            ],
+            "margins": [
+              {
+                "driver": "GEN.1",
+                "receiver": "CN8.1",
+                "nmh": 2.355,
+                "nml": 0.955
+              }
+            ]
+          },
+          "trials": [],
+          "translator_review": [
+            "SN74LVC1T45：仅作单向推挽候选，核对两侧供电、DIR、时序、掉电及驱动能力"
+          ]
+        },
+        "SCL": {
+          "net": "SCL",
+          "baseline": {
+            "pins": [
+              "CN5.10",
+              "R2.1",
+              "U2.6"
+            ],
+            "findings": [
+              {
+                "code": "SLOW",
+                "evidence": "847.3 ns > 300 ns",
+                "action": "减小等效上拉阻值或总线电容"
+              }
+            ],
+            "margins": [
+              {
+                "driver": "CN5.10",
+                "receiver": "U2.6",
+                "nmh": 0.98,
+                "nml": 0.59
+              }
+            ],
+            "rise_ns": 847.3,
+            "integer_range_ohm": [
+              363,
+              3540
+            ],
+            "range_ohm": [
+              362.545,
+              3540.659
+            ],
+            "candidate": {
+              "pin": "R2.1",
+              "ohm": 1200
+            }
+          },
+          "trials": [
+            {
+              "rail": "V3V3",
+              "accepted": true,
+              "pin": "R2.1",
+              "other": "R2.2",
+              "ohm": 1200,
+              "verified": {
+                "pins": [
+                  "CN5.10",
+                  "R2.1",
+                  "U2.6"
+                ],
+                "findings": [],
+                "margins": [
+                  {
+                    "driver": "CN5.10",
+                    "receiver": "U2.6",
+                    "nmh": 0.9888,
+                    "nml": 0.59
+                  }
+                ],
+                "rise_ns": 101.676,
+                "integer_range_ohm": [
+                  363,
+                  3540
+                ],
+                "range_ohm": [
+                  362.545,
+                  3540.659
+                ]
+              },
+              "volts": 3.3
+            },
+            {
+              "rail": "V5",
+              "accepted": false,
+              "probe_ohm": 4700,
+              "reasons": [
+                {
+                  "code": "OVER",
+                  "evidence": "R2.1 → U2.6  5 V > 4.3 V",
+                  "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+                },
+                {
+                  "code": "SLOW",
+                  "evidence": "398.231 ns > 300 ns",
+                  "action": "减小等效上拉阻值或总线电容"
+                }
+              ],
+              "volts": 5
+            }
+          ],
+          "translator_review": []
+        }
+      },
+      "route": "本地规则",
+      "attempts": 0,
+      "question": "",
+      "total": 6,
+      "covered": 3,
+      "uncovered": [
+        "GND",
+        "V3V3",
+        "V5"
+      ],
+      "missing": [],
+      "counts": {
+        "优先核查": 2,
+        "性能与逻辑": 1
+      },
+      "eligible": 3,
+      "compared": 3,
+      "limit": 12,
+      "alerts": 4
+    },
+    "results": {
+      "A0": {
+        "pins": [
+          "CN8.1",
+          "GEN.1"
+        ],
+        "findings": [
+          {
+            "code": "OVER",
+            "evidence": "GEN.1 → CN8.1  5 V > 4 V",
+            "action": "核对驱动电压，必要时使用电平转换器"
+          }
+        ],
+        "margins": [
+          {
+            "driver": "GEN.1",
+            "receiver": "CN8.1",
+            "nmh": 2.355,
+            "nml": 0.955
+          }
+        ],
+        "unprofiled": [],
+        "references": {
+          "CN8.1": "UM1724 表12 · PA0 数字输入 · DS5319 Rev20 表6/9/36 · VDD=3.3 V",
+          "GEN.1": "教学信号发生器，推挽电平和驱动为注入条件"
+        },
+        "limit": null,
+        "pf": null,
+        "pulls": []
+      },
+      "SDA": {
+        "pins": [
+          "CN5.9",
+          "R1.1",
+          "U2.5"
+        ],
+        "findings": [
+          {
+            "code": "OVER",
+            "evidence": "R1.1 → U2.5  5 V > 4.3 V",
+            "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+          },
+          {
+            "code": "SLOW",
+            "evidence": "318.585 ns > 300 ns",
+            "action": "减小等效上拉阻值或总线电容"
+          }
+        ],
+        "margins": [
+          {
+            "driver": "CN5.9",
+            "receiver": "U2.5",
+            "nmh": 2.6853,
+            "nml": 0.59
+          }
+        ],
+        "rise_ns": 318.585,
+        "integer_range_ohm": [
+          2192,
+          4425
+        ],
+        "range_ohm": [
+          2191.52,
+          4425.823
+        ],
+        "unprofiled": [],
+        "references": {
+          "CN5.9": "UM1724 表12 · PB9 FT 开漏 · DS5319 Rev20 表6/9/37 · 内部上下拉关闭 · 总线预算保守限为 2.1 mA（24LC64 D4 的 2.5 V 测试点，非 PB9 极限）",
+          "U2.5": "Microchip DS20001189 表1-1/2-1 · 24LC64 PDIP-8 · VCC=3.3 V · 主机发送阶段",
+          "R1.1": "外接实验电阻，标称值"
+        },
+        "limit": 300,
+        "pf": 80,
+        "pulls": [
+          {
+            "ref": "R1",
+            "rail": "V5",
+            "ohm": 4700,
+            "value": "4700"
+          }
+        ]
+      },
+      "SCL": {
+        "pins": [
+          "CN5.10",
+          "R2.1",
+          "U2.6"
+        ],
+        "findings": [
+          {
+            "code": "SLOW",
+            "evidence": "847.3 ns > 300 ns",
+            "action": "减小等效上拉阻值或总线电容"
+          }
+        ],
+        "margins": [
+          {
+            "driver": "CN5.10",
+            "receiver": "U2.6",
+            "nmh": 0.98,
+            "nml": 0.59
+          }
+        ],
+        "rise_ns": 847.3,
+        "integer_range_ohm": [
+          363,
+          3540
+        ],
+        "range_ohm": [
+          362.545,
+          3540.659
+        ],
+        "unprofiled": [],
+        "references": {
+          "CN5.10": "UM1724 表12 · PB8 FT 开漏 · DS5319 Rev20 表6/9/37 · 内部上下拉关闭",
+          "U2.6": "Microchip DS20001189 表1-1/2-1 · 24LC64 PDIP-8 · VCC=3.3 V · 主机发送阶段",
+          "R2.1": "外接实验电阻，标称值"
+        },
+        "limit": 300,
+        "pf": 100,
+        "pulls": [
+          {
+            "ref": "R2",
+            "rail": "V3V3",
+            "ohm": 10000,
+            "value": "10000"
+          }
+        ]
+      }
+    }
+  },
+  "nucleo-fixed": {
+    "summary": {
+      "items": [
+        {
+          "net": "A0",
+          "priority": 3,
+          "label": "工况内通过",
+          "codes": [],
+          "findings": [],
+          "pins": [
+            "CN8.1",
+            "GEN.1"
+          ],
+          "tool": "inspect"
+        },
+        {
+          "net": "SCL",
+          "priority": 3,
+          "label": "工况内通过",
+          "codes": [],
+          "findings": [],
+          "pins": [
+            "CN5.10",
+            "R2.1",
+            "U2.6"
+          ],
+          "tool": "inspect"
+        },
+        {
+          "net": "SDA",
+          "priority": 3,
+          "label": "工况内通过",
+          "codes": [],
+          "findings": [],
+          "pins": [
+            "CN5.9",
+            "R1.1",
+            "U2.5"
+          ],
+          "tool": "inspect"
+        }
+      ],
+      "plans": {},
+      "route": "本地规则",
+      "attempts": 0,
+      "question": "",
+      "total": 6,
+      "covered": 3,
+      "uncovered": [
+        "GND",
+        "V3V3",
+        "V5"
+      ],
+      "missing": [],
+      "counts": {
+        "工况内通过": 3
+      },
+      "eligible": 0,
+      "compared": 0,
+      "limit": 12,
+      "alerts": 0
+    },
+    "results": {
+      "A0": {
+        "pins": [
+          "CN8.1",
+          "GEN.1"
+        ],
+        "findings": [],
+        "margins": [
+          {
+            "driver": "GEN.1",
+            "receiver": "CN8.1",
+            "nmh": 0.855,
+            "nml": 0.955
+          }
+        ],
+        "unprofiled": [],
+        "references": {
+          "CN8.1": "UM1724 表12 · PA0 数字输入 · DS5319 Rev20 表6/9/36 · VDD=3.3 V",
+          "GEN.1": "教学信号发生器，推挽电平和驱动为注入条件"
+        },
+        "limit": null,
+        "pf": null,
+        "pulls": []
+      },
+      "SDA": {
+        "pins": [
+          "CN5.9",
+          "R1.1",
+          "U2.5"
+        ],
+        "findings": [],
+        "margins": [
+          {
+            "driver": "CN5.9",
+            "receiver": "U2.5",
+            "nmh": 0.9873,
+            "nml": 0.59
+          }
+        ],
+        "rise_ns": 183.017,
+        "integer_range_ohm": [
+          1382,
+          4425
+        ],
+        "range_ohm": [
+          1381.61,
+          4425.823
+        ],
+        "unprofiled": [],
+        "references": {
+          "CN5.9": "UM1724 表12 · PB9 FT 开漏 · DS5319 Rev20 表6/9/37 · 内部上下拉关闭 · 总线预算保守限为 2.1 mA（24LC64 D4 的 2.5 V 测试点，非 PB9 极限）",
+          "U2.5": "Microchip DS20001189 表1-1/2-1 · 24LC64 PDIP-8 · VCC=3.3 V · 主机发送阶段",
+          "R1.1": "外接实验电阻，标称值"
+        },
+        "limit": 300,
+        "pf": 80,
+        "pulls": [
+          {
+            "ref": "R1",
+            "rail": "V3V3",
+            "ohm": 2700,
+            "value": "2700"
+          }
+        ]
+      },
+      "SCL": {
+        "pins": [
+          "CN5.10",
+          "R2.1",
+          "U2.6"
+        ],
+        "findings": [],
+        "margins": [
+          {
+            "driver": "CN5.10",
+            "receiver": "U2.6",
+            "nmh": 0.9888,
+            "nml": 0.59
+          }
+        ],
+        "rise_ns": 101.676,
+        "integer_range_ohm": [
+          363,
+          3540
+        ],
+        "range_ohm": [
+          362.545,
+          3540.659
+        ],
+        "unprofiled": [],
+        "references": {
+          "CN5.10": "UM1724 表12 · PB8 FT 开漏 · DS5319 Rev20 表6/9/37 · 内部上下拉关闭",
+          "U2.6": "Microchip DS20001189 表1-1/2-1 · 24LC64 PDIP-8 · VCC=3.3 V · 主机发送阶段",
+          "R2.1": "外接实验电阻，标称值"
+        },
+        "limit": 300,
+        "pf": 100,
+        "pulls": [
+          {
+            "ref": "R2",
+            "rail": "V3V3",
+            "ohm": 1200,
+            "value": "1200"
+          }
+        ]
+      }
+    }
+  },
+  "nucleo-ack": {
+    "summary": {
+      "items": [
+        {
+          "net": "SDA",
+          "priority": 3,
+          "label": "工况内通过",
+          "codes": [],
+          "findings": [],
+          "pins": [
+            "CN5.9",
+            "R1.1",
+            "U2.5"
+          ],
+          "tool": "inspect"
+        }
+      ],
+      "plans": {},
+      "route": "本地规则",
+      "attempts": 0,
+      "question": "",
+      "total": 6,
+      "covered": 1,
+      "uncovered": [
+        "A0",
+        "GND",
+        "SCL",
+        "V3V3",
+        "V5"
+      ],
+      "missing": [],
+      "counts": {
+        "工况内通过": 1
+      },
+      "eligible": 0,
+      "compared": 0,
+      "limit": 12,
+      "alerts": 0
+    },
+    "results": {
+      "SDA": {
+        "pins": [
+          "CN5.9",
+          "R1.1",
+          "U2.5"
+        ],
+        "findings": [],
+        "margins": [
+          {
+            "driver": "U2.5",
+            "receiver": "CN5.9",
+            "nmh": 1.1469,
+            "nml": 0.755
+          }
+        ],
+        "rise_ns": 183.017,
+        "integer_range_ohm": [
+          1383,
+          4425
+        ],
+        "range_ohm": [
+          1382.928,
+          4425.823
+        ],
+        "unprofiled": [],
+        "references": {
+          "CN5.9": "PB9 FT 输入 · DS5319 表6/9/36 · 使用 5 V 条件下 3 µA 作为泄漏预算",
+          "U2.5": "24LC64 SDA 应答 · DS20001189 D4 · 采用 2.5 V 测试点的 2.1 mA 作为预算，须复核实际供电",
+          "R1.1": "外接实验电阻，标称值"
+        },
+        "limit": 300,
+        "pf": 80,
+        "pulls": [
+          {
+            "ref": "R1",
+            "rail": "V3V3",
+            "ohm": 2700,
+            "value": "2700"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -44,3 +44,13 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--teal)}[hidden]{display:
 .datum span{margin-left:auto;color:var(--teal);font-weight:bold}#evidence p,#adopt{margin:14px 0}
 
 .missing{padding:42px 6px;text-align:center;color:#a3480b}.trial button{margin-top:8px}#evidence label{display:block;margin:12px 0}
+
+#agentbox:not([hidden]){display:block;margin-top:8px;color:#125960;font-size:14px}
+
+#overview{background:white;border:1px solid var(--line);border-left:4px solid #00796b;border-radius:12px;padding:14px 20px;margin-bottom:14px;overflow-wrap:anywhere}
+#overview p,#overview details{font-size:14px;color:#476073;margin:6px 0}
+#priorities{display:flex;flex-wrap:wrap;gap:6px}
+#priorities button{font-size:13px;background:#eff8f6;color:#006a60}
+#projectBox:not([hidden]){display:block;margin-top:8px;color:#125960;font-size:14px}
+
+#routing{padding:8px 12px;border-radius:8px;background:#e4f5f2;color:#075d57;margin:8px 0;font-weight:600}

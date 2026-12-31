@@ -6,6 +6,33 @@
 
 一条 UART 线的逻辑高电平裕量可以为正，同时接收端已经过压。PinGuard 让 Codex 沿实际网络核对端点，分别检查逻辑门限、耐压、掉电、驱动和开漏上拉。模型选择检查、试算或副本修改工具，Python 返回可复算的证据。资料不足时标为待核实。
 
+## 参赛实录
+
+[72 秒字幕版](docs/competition-agent.mp4) · [直接下载 MP4](https://raw.githubusercontent.com/funvtion/PinGuard-AI/main/docs/competition-agent.mp4) · [千问原始工作台录屏](docs/qwen-dispatch.mp4) · [实测报告](evidence/qwen-dispatch/report.html) · [调度记录](evidence/qwen-dispatch/dispatch.json)
+
+Qwen4-Max 用一次请求选择三个候选，PinGuard 在本机执行比较。用 `python tools/verify_dispatch.py evidence/qwen-dispatch` 复核本轮记录，无需密钥。视频后半段的 X86 教学改值由独立的离线工具执行。
+
+## 千问自动验证与录屏
+
+[启动千问工作台](启动千问工作台.cmd)，核实权益后选择“验证 STM32 全工程并录屏”。最多一次公开案例请求，工作台会分别记录模型选择、本地执行和回退情况。录屏依赖及本地核验见[一键验证说明](docs/studio.md#一键验证千问调度)。无需 Key 时可直接观看下方本地实录。
+
+## 一句话审查工程
+
+选择“STM32 · NUCLEO-F103RB 外接故障”，输入“帮我检查整块板的过压和上拉风险”。所有已声明信号先由本地规则审查，工具模式可将候选的匿名序号和告警码交给千问选择试算对象。缺档案的网络另列。点击“导出报告”保留带证据的 HTML。
+
+[操作录屏](docs/nucleo.mp4) · [故障报告](evidence/nucleo.html) · [修正对照](evidence/nucleo-fixed.html) · [反向应答](evidence/nucleo-ack.html) · [参数来源与限制](docs/nucleo.md)
+
+```sh
+python pinguard.py examples/nucleo.net examples/nucleo.json --project
+python tools/check_nucleo.py
+```
+
+## 评审快速入口
+
+- 下载并解压后双击 [打开演示.html](打开演示.html)，可离线观看[72 秒字幕短片](docs/competition-agent.mp4)和[90 秒编辑器联动全程](docs/lab-reopen.mp4)。
+- 安装 Python 3.11 后运行 `python tools/verify_irq.py` 或双击“复验IRQ副本.cmd”。无需模型密钥，核对原网、候选、网表副本、阻值及剩余告警。
+- [千问试用与人工复核](docs/agent.md)记录了真实回答中的取整错误。Agent 只选检查工具，副本写入由用户确认。另有[隔离样例试验](docs/editor.md)在嘉立创 EDA 中修改 YR54，关闭副本再打开，核对 Source、导出网表和全部连接。
+
 ## 从手册补充参数，生成上拉网表草案
 
 [31 秒操作录像](docs/datasheet.mp4) · [实测参数及复现步骤](docs/datasheet.md)
@@ -24,7 +51,7 @@
 
 Windows 双击 **启动工作台.cmd**，或在仓库根目录运行 `python studio.py`。选择多故障案例，提问“IRQ 可以上拉到 5 V 吗？”，再切换到 SDA 案例查看修复前后的连接及重新计算的上升时间。
 
-[67 秒工作台实操录屏](docs/workbench.mp4) · [使用指南、文件联动与可选模型](docs/studio.md)
+[千问工作台（默认 Qwen4-Max）](docs/studio.md#千问-ai-平台北京) · [67 秒工作台实操录屏](docs/workbench.mp4) · [使用指南、文件联动与可选模型](docs/studio.md)
 
 ![PinGuard 工作台副本复验](docs/workbench.png)
 

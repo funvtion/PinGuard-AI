@@ -1,0 +1,42 @@
+[
+DESIGNATOR
+R1
+FOOTPRINT
+UNASSIGNED
+PARTTYPE
+RESISTOR
+DESCRIPTION
+PinGuard review only
+Value
+2200
+]
+(
+UART
+U1-1
+U2-2
+)
+(
+CLK
+U1-3
+U2-3
+U3-1
+)
+(
+EN
+U1-4
+)
+(
+IRQ
+R1-1 RESISTOR-1 Passive
+U1-5
+U2-5
+)
+(
+VDD
+R1-2 RESISTOR-2 Passive
+J1-1
+)
+(
+USB
+J1-2
+)

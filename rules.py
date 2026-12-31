@@ -1,5 +1,5 @@
 """Static digital interfaces. V, mA, ohm, pF, ns."""
-from math import isfinite
+from math import ceil, floor, isfinite
 
 
 def num(obj, key, positive=False):
@@ -46,6 +46,8 @@ def check(board, profile, *, explore=False):
                         raise ValueError(f"{p} 输出参数矛盾")
                     if role == "od":
                         num(a, "abs")
+                        if "operating_max" in a and num(a,"operating_max",True)>a["abs"]:
+                            raise ValueError(f"{p} 工作上限矛盾")
                     drivers.append((p, a))
                 elif role == "in":
                     for k in ["vil", "vih", "abs", "load"]:
@@ -79,7 +81,8 @@ def check(board, profile, *, explore=False):
         for q, b in inputs + od:
             for p, v in high:
                 if v > b["abs"]:
-                    flag("OVER", f"{p} → {q}  {v:g} V > {b['abs']:g} V", "改用兼容电源或带方向控制的电平转换器")
+                    action = "改接兼容的上拉电源，双向总线需核对双向转换器" if od and not pp else "核对驱动电压，必要时使用电平转换器"
+                    flag("OVER", f"{p} → {q}  {v:g} V > {b['abs']:g} V", action)
                 elif "operating_max" in b and v>b["operating_max"]:
                     flag("OPERATING", f"{p} → {q}  {v:g} V > 推荐上限 {b['operating_max']:g} V", "未超过绝对最大值仍可能不满足工作条件")
                 if b.get("off") and b.get("ioff_safe") is not True and v > 0:
@@ -108,7 +111,7 @@ def check(board, profile, *, explore=False):
                     rise = 0.8473*req*cap/1000
                     row["rise_ns"] = round(rise, 3)
                     if rise > limit:
-                        flag("SLOW", f"{rise:.2f} ns > {limit:g} ns", "减小等效上拉阻值或总线电容")
+                        flag("SLOW", f"{row['rise_ns']} ns > {limit:g} ns", "减小等效上拉阻值或总线电容")
                 if len(pulls) == 1:
                     p, v, _ = pulls[0]
                     lo = max(max(0, v-a["vol"])*1000/(a["iol"]-load)
@@ -119,6 +122,9 @@ def check(board, profile, *, explore=False):
                     if lo > hi or hi <= 0:
                         flag("NO_RANGE", name, "无可用上拉范围，调整电容、速率或驱动器")
                     else:
+                        # Use unrounded limits: rounding to 3 decimals can cross an integer.
+                        lower, upper = max(1, ceil(lo)), floor(hi)
+                        row["integer_range_ohm"] = [lower, upper] if lower <= upper else []
                         row["range_ohm"] = [round(lo, 3), round(hi, 3)]
                         if not pp and inputs and (issues or explore) and all(i["code"] in {"SLOW","DRIVE","HIGH"} for i in issues):
                             choices = [x*10**k for k in range(6) for x in (10,12,15,18,22,27,33,39,47,56,68,82) if lo < x*10**k < hi]

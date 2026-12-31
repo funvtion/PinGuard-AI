@@ -1,0 +1,86 @@
+{
+  "rails": {
+    "V3V3": 3.3,
+    "V5": 5
+  },
+  "signals": {
+    "A0": {
+      "pins": {
+        "CN8.1": {
+          "role": "in",
+          "vih": 2.145,
+          "vil": 1.155,
+          "abs": 4,
+          "operating_max": 3.6,
+          "load": 0.001,
+          "source": "UM1724 表12 · PA0 数字输入 · DS5319 Rev20 表6/9/36 · VDD=3.3 V"
+        },
+        "GEN.1": {
+          "role": "out",
+          "peak": 5,
+          "voh": 4.5,
+          "vol": 0.2,
+          "ioh": 2,
+          "iol": 2,
+          "source": "教学信号发生器，推挽电平和驱动为注入条件"
+        }
+      }
+    },
+    "SDA": {
+      "pf": 80,
+      "rise_ns": 300,
+      "pins": {
+        "CN5.9": {
+          "role": "od",
+          "vol": 0.4,
+          "iol": 2.1,
+          "abs": 7.3,
+          "operating_max": 5.5,
+          "source": "UM1724 表12 · PB9 FT 开漏 · DS5319 Rev20 表6/9/37 · 内部上下拉关闭 · 总线预算保守限为 2.1 mA（24LC64 D4 的 2.5 V 测试点，非 PB9 极限）"
+        },
+        "U2.5": {
+          "role": "in",
+          "vih": 2.31,
+          "vil": 0.99,
+          "abs": 4.3,
+          "load": 0.001,
+          "source": "Microchip DS20001189 表1-1/2-1 · 24LC64 PDIP-8 · VCC=3.3 V · 主机发送阶段"
+        },
+        "R1.1": {
+          "role": "pull",
+          "other": "R1.2",
+          "ohm": 4700,
+          "source": "外接实验电阻，标称值"
+        }
+      }
+    },
+    "SCL": {
+      "pf": 100,
+      "rise_ns": 300,
+      "pins": {
+        "CN5.10": {
+          "role": "od",
+          "vol": 0.4,
+          "iol": 8,
+          "abs": 7.3,
+          "operating_max": 5.5,
+          "source": "UM1724 表12 · PB8 FT 开漏 · DS5319 Rev20 表6/9/37 · 内部上下拉关闭"
+        },
+        "U2.6": {
+          "role": "in",
+          "vih": 2.31,
+          "vil": 0.99,
+          "abs": 4.3,
+          "load": 0.001,
+          "source": "Microchip DS20001189 表1-1/2-1 · 24LC64 PDIP-8 · VCC=3.3 V · 主机发送阶段"
+        },
+        "R2.1": {
+          "role": "pull",
+          "other": "R2.2",
+          "ohm": 10000,
+          "source": "外接实验电阻，标称值"
+        }
+      }
+    }
+  }
+}

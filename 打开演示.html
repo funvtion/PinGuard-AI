@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinGuard AI · 参赛演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#123248;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main,header div{width:min(1280px,94vw);margin:auto}header{background:#102c41;color:white}header div{padding:15px 0;display:flex;align-items:center;justify-content:space-between;gap:20px}
+b{font-size:22px}em{font-style:normal;color:#62e1c4}header small{color:#c4e2e5}h1{font-size:clamp(25px,3vw,40px);margin:24px 0 0}p{margin:6px 0 15px;color:#466076}
+section{display:grid;grid-template-columns:2.3fr 1fr;gap:20px;align-items:start}video{display:block;width:100%;border-radius:14px;background:#102c41}
+aside,article{padding:20px;border:1px solid #d6e2e7;border-radius:14px;background:white}h2{font-size:18px;margin:0 0 10px}
+button{border:1px solid #ccdce3;border-radius:9px;background:white;color:#123248;padding:12px;display:block;text-align:left;width:100%;cursor:pointer;font:inherit;margin-bottom:10px}
+button[aria-pressed=true]{background:#dff5ef;border-color:#68bcae;color:#006e62;font-weight:bold}
+a{color:#006e62;text-underline-offset:4px}footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0 35px}
+code{background:#eef4f5;padding:3px 6px;overflow-wrap:anywhere}small{color:#526a78}strong{color:#007766}
+@media(max-width:900px){section,footer{grid-template-columns:1fr}header small{font-size:11px}}
+</style>
+<header><div><b>PinGuard <em>AI</em></b><small>嘉立创 EDA AI 生态热身赛　/　AI Agent 赛道</small></div></header>
+<main>
+<h1>STM32 接上 EEPROM，哪条信号线会过压？</h1>
+<p>Qwen4-Max 一次请求选中三条信号，PinGuard 复算四项风险。另看嘉立创 EDA 临时副本的改值与重开。</p>
+<section><video controls playsinline preload="metadata" src="docs/competition-agent.mp4" poster="evidence/qwen-dispatch/overview.png"></video>
+<aside><h2>选择演示</h2>
+<button aria-pressed="true" data-src="competition-agent">01　参赛实录 · 72 秒</button>
+<button aria-pressed="false" data-src="lab-reopen">02　EDA 改值与重开 · 90 秒</button>
+<button aria-pressed="false" data-src="datasheet">03　手册补参与上拉 · 31 秒</button>
+<button aria-pressed="false" data-src="workbench">04　工作台操作 · 67 秒</button>
+<button aria-pressed="false" data-src="nucleo">05　STM32 全工程审查</button>
+<button aria-pressed="false" data-src="qwen-dispatch">06　千问调度原片 · 28 秒</button>
+<button aria-pressed="false" data-src="competition">07　旧版 IRQ 案例 · 含截图</button>
+<small>视频均为静音。新版短片的三个阶段分别为千问调度、预设修正对照和独立 EDA 试验。复验数据来自软件计算，未进行实板测量。</small></aside></section>
+<article style="margin-top:18px"><h2>STM32　/　NUCLEO-F103RB 外接 24LC64</h2>
+<p>按官方手册构建的外接接口测试网。故障组的三条信号共四项告警，修正组和单独的反向应答通过声明工况检查。点击查看带参数来源的报告。</p>
+<a href="evidence/qwen-dispatch/report.html">千问实测报告</a>　<a href="evidence/qwen-dispatch/dispatch.json">调度记录</a>　<a href="evidence/nucleo.html">故障组</a>　<a href="evidence/nucleo-fixed.html">修正组</a>　<a href="evidence/nucleo-ack.html">反向应答</a>　<a href="docs/nucleo.md">实验条件</a></article>
+<footer><article><h2>IRQ　/　从缺少上拉到 <strong>149.125 ns</strong></h2>
+<p>双击“复验IRQ副本.cmd”即可复算，无需密钥。R1 为 2.2 kΩ，接 3.3 V。模型截图的 969 Ω 下限有误，整欧范围为 970–4425 Ω。其他信号仍有六条告警。</p>
+<a href="evidence/irq-agent-session.png">千问截图</a>　<a href="evidence/irq-readback/workbench.png">副本截图</a>　<a href="evidence/irq-readback/verification.json">复验数据</a></article>
+<article><h2>YR54　/　从 335.531 ns 到 <strong>228.771 ns</strong></h2>
+<p>在官方样例临时副本上，嘉立创 EDA 重开后读到 1.5 kΩ。1,103 个网络的端点未变。仅对一条信号施加教学条件，未更换物料。</p>
+<a href="docs/lab-reopen.png">读回截图</a>　<a href="evidence/lab-reopen.json">读回数据</a>　<a href="docs/editor.md">复现说明</a></article></footer>
+</main>
+<script>
+const video=document.querySelector('video')
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===button))
+ video.removeAttribute('poster')
+ video.src='docs/'+button.dataset.src+'.mp4'
+ video.play()
+}
+</script></html>

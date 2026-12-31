@@ -4,15 +4,19 @@
 <body>
 <header><div class="brand"><svg width="34" height="38" viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 2 33 8V21Q31 31 18 38Q5 31 3 21V8Z"/><path d="M10 20H17V12H26M17 20V28"/><circle cx="10" cy="20" r="2"/><circle cx="26" cy="12" r="2"/></svg>PinGuard <em>AI</em></div><span>数字接口审查</span><span class="topic">#嘉立创EDA AI生态热身赛</span><small id="mode">本机运行</small></header>
 <main>
-<section class="toolbar"><label for="case">工程来源</label><select id="case"><option value="slow">SDA 上升过慢 · V3 教学片段</option><option value="mixed">多故障 · 串口与开漏接口</option><option value="unknown">缺少参数 · UART</option><option value="clean">正常通信 · UART</option><option value="x86">官方示例 · X86-PC-eprj3</option><option value="live">连接嘉立创 EDA 当前原理图</option><option value="custom">导入本地工程…</option></select>
-<button id="scan" class="primary">重新检查</button><button id="export">导出报告 ↓</button></section>
+<section class="toolbar"><label for="case">工程来源</label><select id="case"><option value="slow">SDA 上升过慢 · V3 教学片段</option><option value="nucleo">STM32 · NUCLEO-F103RB 外接故障</option><option value="nucleo-fixed">STM32 · 修正对照</option><option value="nucleo-ack">STM32 · EEPROM 反向应答</option><option value="mixed">多故障 · 串口与开漏接口</option><option value="unknown">缺少参数 · UART</option><option value="clean">正常通信 · UART</option><option value="x86">官方示例 · X86-PC-eprj3</option><option value="live">连接嘉立创 EDA 当前原理图</option><option value="custom">导入本地工程…</option></select>
+<button id="scan" class="primary">重新检查</button><button id="project">全工程审查</button><button id="export">导出报告 ↓</button></section>
 <div id="live" class="toolbar" hidden><select id="windows" aria-label="编辑器窗口"></select><button id="discover">刷新窗口</button><input id="compare" placeholder="可选 · 对比 PCB 路径" aria-label="可选 PCB 路径"><button id="pickBoard">选择对照板</button><small>在 EDA 中激活目标图页后点击重新检查。仅检查和定位，不写入。</small></div>
 <div id="custom" hidden><input id="source" placeholder="工程目录 / .eprj3 / .epcb2 / .net"><button id="pickSource">选择工程</button><input id="profile" placeholder="引脚档案 .json"><button id="pickProfile">选择档案</button><label id="watchBox"><input type="checkbox" id="watch"> 保存后自动检查</label></div>
 <div role="status" id="status"></div>
+<section id="overview" hidden></section>
 <section class="columns">
 <aside><h3>审查范围</h3><div id="stats"></div><input id="search" placeholder="搜索网络或位号" aria-label="搜索网络"><nav></nav><footer>仅核验档案声明的工况。未覆盖网络仍需独立验证。</footer></aside>
 <article id="content"></article>
-<section class="chat"><h3>审查助手</h3><label id="cloudbox" hidden><input id="cloud" type="checkbox"> 发送当前网络及问题给配置的模型</label><div id="messages"></div>
+<section class="chat"><h3>审查助手</h3><label id="cloudbox" hidden><input id="cloud" type="checkbox"> 发送当前网络及问题给配置的模型</label>
+<label id="agentbox" hidden><input id="agent" type="checkbox"> 千问 Agent · 仅检查选中网络，每题最多 2 次请求</label>
+<label id="projectBox" hidden><input id="projectCloud" type="checkbox"> 全工程审查时让千问选择工具，仅发送问题、序号和告警码，最多 1 次</label>
+<div id="messages"></div>
 <div id="chips"><button>解释当前告警</button><button>比较上拉方案</button></div>
 <form><textarea id="ask" rows="2" aria-label="审查问题" placeholder="例如：IRQ 能上拉到 5 V 吗？"></textarea><button class="primary">发送 ↑</button></form></section>
 </section>

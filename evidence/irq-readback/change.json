@@ -1,0 +1,28 @@
+{
+  "ref": "R1",
+  "signal": "IRQ",
+  "rail": "VDD",
+  "ohm": 2200,
+  "after": {
+    "pins": [
+      "R1.1",
+      "U1.5",
+      "U2.5"
+    ],
+    "findings": [],
+    "margins": [
+      {
+        "driver": "U1.5",
+        "receiver": "U2.5",
+        "nmh": 0.978,
+        "nml": 0.4
+      }
+    ],
+    "rise_ns": 149.125,
+    "range_ohm": [
+      969.9,
+      4425.823
+    ]
+  },
+  "warning": "仅供评审的网表草案，未修改原理图、PCB 或指定封装和料号。"
+}

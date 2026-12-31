@@ -1,0 +1,363 @@
+{
+  "items": [
+    {
+      "net": "SDA",
+      "priority": 0,
+      "label": "优先核查",
+      "codes": [
+        "OVER",
+        "SLOW"
+      ],
+      "findings": [
+        {
+          "code": "OVER",
+          "evidence": "R1.1 → U2.5  5 V > 4.3 V",
+          "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+        },
+        {
+          "code": "SLOW",
+          "evidence": "318.585 ns > 300 ns",
+          "action": "减小等效上拉阻值或总线电容"
+        }
+      ],
+      "pins": [
+        "CN5.9",
+        "R1.1",
+        "U2.5"
+      ],
+      "tool": "compare"
+    },
+    {
+      "net": "A0",
+      "priority": 0,
+      "label": "优先核查",
+      "codes": [
+        "OVER"
+      ],
+      "findings": [
+        {
+          "code": "OVER",
+          "evidence": "GEN.1 → CN8.1  5 V > 4 V",
+          "action": "核对驱动电压，必要时使用电平转换器"
+        }
+      ],
+      "pins": [
+        "CN8.1",
+        "GEN.1"
+      ],
+      "tool": "compare"
+    },
+    {
+      "net": "SCL",
+      "priority": 2,
+      "label": "性能与逻辑",
+      "codes": [
+        "SLOW"
+      ],
+      "findings": [
+        {
+          "code": "SLOW",
+          "evidence": "847.3 ns > 300 ns",
+          "action": "减小等效上拉阻值或总线电容"
+        }
+      ],
+      "pins": [
+        "CN5.10",
+        "R2.1",
+        "U2.6"
+      ],
+      "tool": "compare"
+    }
+  ],
+  "plans": {
+    "SDA": {
+      "net": "SDA",
+      "baseline": {
+        "pins": [
+          "CN5.9",
+          "R1.1",
+          "U2.5"
+        ],
+        "findings": [
+          {
+            "code": "OVER",
+            "evidence": "R1.1 → U2.5  5 V > 4.3 V",
+            "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+          },
+          {
+            "code": "SLOW",
+            "evidence": "318.585 ns > 300 ns",
+            "action": "减小等效上拉阻值或总线电容"
+          }
+        ],
+        "margins": [
+          {
+            "driver": "CN5.9",
+            "receiver": "U2.5",
+            "nmh": 2.6853,
+            "nml": 0.59
+          }
+        ],
+        "rise_ns": 318.585,
+        "integer_range_ohm": [
+          2192,
+          4425
+        ],
+        "range_ohm": [
+          2191.52,
+          4425.823
+        ]
+      },
+      "trials": [
+        {
+          "rail": "V3V3",
+          "accepted": true,
+          "pin": "R1.1",
+          "other": "R1.2",
+          "ohm": 2700,
+          "verified": {
+            "pins": [
+              "CN5.9",
+              "R1.1",
+              "U2.5"
+            ],
+            "findings": [],
+            "margins": [
+              {
+                "driver": "CN5.9",
+                "receiver": "U2.5",
+                "nmh": 0.9873,
+                "nml": 0.59
+              }
+            ],
+            "rise_ns": 183.017,
+            "integer_range_ohm": [
+              1382,
+              4425
+            ],
+            "range_ohm": [
+              1381.61,
+              4425.823
+            ]
+          },
+          "volts": 3.3
+        },
+        {
+          "rail": "V5",
+          "accepted": false,
+          "probe_ohm": 4700,
+          "reasons": [
+            {
+              "code": "OVER",
+              "evidence": "R1.1 → U2.5  5 V > 4.3 V",
+              "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+            },
+            {
+              "code": "SLOW",
+              "evidence": "318.585 ns > 300 ns",
+              "action": "减小等效上拉阻值或总线电容"
+            }
+          ],
+          "volts": 5
+        }
+      ],
+      "translator_review": [
+        "PCA9306：仅作 I²C/SMBus 候选，核对双侧上拉、VREF、EN 和电容"
+      ]
+    },
+    "A0": {
+      "net": "A0",
+      "baseline": {
+        "pins": [
+          "CN8.1",
+          "GEN.1"
+        ],
+        "findings": [
+          {
+            "code": "OVER",
+            "evidence": "GEN.1 → CN8.1  5 V > 4 V",
+            "action": "核对驱动电压，必要时使用电平转换器"
+          }
+        ],
+        "margins": [
+          {
+            "driver": "GEN.1",
+            "receiver": "CN8.1",
+            "nmh": 2.355,
+            "nml": 0.955
+          }
+        ]
+      },
+      "trials": [],
+      "translator_review": [
+        "SN74LVC1T45：仅作单向推挽候选，核对两侧供电、DIR、时序、掉电及驱动能力"
+      ]
+    },
+    "SCL": {
+      "net": "SCL",
+      "baseline": {
+        "pins": [
+          "CN5.10",
+          "R2.1",
+          "U2.6"
+        ],
+        "findings": [
+          {
+            "code": "SLOW",
+            "evidence": "847.3 ns > 300 ns",
+            "action": "减小等效上拉阻值或总线电容"
+          }
+        ],
+        "margins": [
+          {
+            "driver": "CN5.10",
+            "receiver": "U2.6",
+            "nmh": 0.98,
+            "nml": 0.59
+          }
+        ],
+        "rise_ns": 847.3,
+        "integer_range_ohm": [
+          363,
+          3540
+        ],
+        "range_ohm": [
+          362.545,
+          3540.659
+        ],
+        "candidate": {
+          "pin": "R2.1",
+          "ohm": 1200
+        }
+      },
+      "trials": [
+        {
+          "rail": "V3V3",
+          "accepted": true,
+          "pin": "R2.1",
+          "other": "R2.2",
+          "ohm": 1200,
+          "verified": {
+            "pins": [
+              "CN5.10",
+              "R2.1",
+              "U2.6"
+            ],
+            "findings": [],
+            "margins": [
+              {
+                "driver": "CN5.10",
+                "receiver": "U2.6",
+                "nmh": 0.9888,
+                "nml": 0.59
+              }
+            ],
+            "rise_ns": 101.676,
+            "integer_range_ohm": [
+              363,
+              3540
+            ],
+            "range_ohm": [
+              362.545,
+              3540.659
+            ]
+          },
+          "volts": 3.3
+        },
+        {
+          "rail": "V5",
+          "accepted": false,
+          "probe_ohm": 4700,
+          "reasons": [
+            {
+              "code": "OVER",
+              "evidence": "R2.1 → U2.6  5 V > 4.3 V",
+              "action": "改接兼容的上拉电源，双向总线需核对双向转换器"
+            },
+            {
+              "code": "SLOW",
+              "evidence": "398.231 ns > 300 ns",
+              "action": "减小等效上拉阻值或总线电容"
+            }
+          ],
+          "volts": 5
+        }
+      ],
+      "translator_review": []
+    }
+  },
+  "route": "千问选择工具",
+  "attempts": 1,
+  "audit": {
+    "status": "selected",
+    "offered": [
+      {
+        "id": 0,
+        "codes": [
+          "OVER",
+          "SLOW"
+        ]
+      },
+      {
+        "id": 1,
+        "codes": [
+          "OVER"
+        ]
+      },
+      {
+        "id": 2,
+        "codes": [
+          "SLOW"
+        ]
+      }
+    ],
+    "selected": [
+      0,
+      1,
+      2
+    ],
+    "usage": {
+      "prompt_tokens": 185,
+      "completion_tokens": 10,
+      "total_tokens": 195
+    },
+    "model": "qwen4-max",
+    "executed": [
+      {
+        "id": 0,
+        "net": "SDA",
+        "tool": "compare"
+      },
+      {
+        "id": 1,
+        "net": "A0",
+        "tool": "compare"
+      },
+      {
+        "id": 2,
+        "net": "SCL",
+        "tool": "compare"
+      }
+    ]
+  },
+  "question": "检查整块板的过压和上拉风险，对所有存在 OVER 或 SLOW 告警的候选逐一比较方案。",
+  "total": 6,
+  "covered": 3,
+  "uncovered": [
+    "GND",
+    "V3V3",
+    "V5"
+  ],
+  "missing": [],
+  "counts": {
+    "优先核查": 2,
+    "性能与逻辑": 1
+  },
+  "eligible": 3,
+  "compared": 3,
+  "limit": 12,
+  "alerts": 4,
+  "case": "nucleo",
+  "configured": "qwen4-max",
+  "time": "2026-12-31T12:58:22.637695+00:00"
+}

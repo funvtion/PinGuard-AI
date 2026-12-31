@@ -12,6 +12,8 @@ from datasheet import scan as scan_pdf, confirmed
 from copy import deepcopy
 
 import editor
+from project_review import project
+from review_agent import review as agent_review
 from board import read_board
 from plan import propose
 from pullup import add_pull
@@ -23,7 +25,8 @@ from schematic import inspect_parts
 ROOT = Path(__file__).resolve().parent
 EX = ROOT / "examples"
 CASES = {c: (EX / ("v3" if c == "slow" else c+".net"), EX / (c+".json"))
-         for c in ("slow","mixed","unknown","clean")}
+         for c in ("slow","mixed","unknown","clean","nucleo","nucleo-fixed")}
+CASES["nucleo-ack"] = (EX/"nucleo-fixed.net", EX/"nucleo-ack.json")
 CASES["x86"] = (ROOT.parent/"viewer_ref/samples/X86-PC-eprj3", EX/"x86.json")
 
 
@@ -37,13 +40,15 @@ def review(board,profile,src=None,live_parts=None):
     v3 = src is not None and (src.is_dir() or src.suffix == ".eprj3")
     refs = {pin.rsplit(".",1)[0] for row in rows.values() for pin in row["pins"]}
     parts = inspect_parts(src, refs) if v3 else {}
+    if src is not None and src.suffix.lower()==".net":
+        parts=editor.component_values(src.read_text(encoding="utf-8-sig"))
     if live_parts is not None:
         parts={r:live_parts[r] for r in refs if r in live_parts}
     for name,row in rows.items():
         spec = data["signals"][name]
         row["unprofiled"] = [pin for pin in row["pins"] if not spec["pins"].get(pin)]
         row["references"] = {pin:a["source"] for pin,a in spec["pins"].items()
-                             if a.get("source") and "operating_max" in a}
+                             if a.get("source") and ("operating_max" in a or profile.stem in ("nucleo","nucleo-fixed","nucleo-ack"))}
         row["limit"] = spec.get("rise_ns")
         row["pf"] = spec.get("pf")
         row["pulls"] = []
@@ -56,7 +61,7 @@ def review(board,profile,src=None,live_parts=None):
             value = part[0].get("value") if len(part)==1 else None
             rail = next((n for n,p in board.items() if a.get("other") in p),None)
             row["pulls"].append(dict(ref=ref, rail=rail, ohm=a.get("ohm"), value=value))
-            if v3 or live_parts is not None:
+            if v3 or live_parts is not None or ref in parts:
                 try:
                     same = resistor(value) == a.get("ohm")
                 except ValueError:
@@ -67,7 +72,7 @@ def review(board,profile,src=None,live_parts=None):
                     row.pop("candidate",None)
         if not v3:
             row.pop("candidate",None)
-    return board,data,dict(total_networks=len(board), reviewed=len(rows), results=rows,parts=parts)
+    return board,data,dict(total_networks=len(board), reviewed=len(set(board)&set(rows)), results=rows,parts=parts)
 
 
 def explain(name, row, plan, question, cloud):
@@ -81,7 +86,7 @@ def explain(name, row, plan, question, cloud):
         if t["accepted"] and t["ohm"]==row.get("candidate",{}).get("ohm"):
             continue
         facts.append(f'{t["rail"]} 可试用 {t["ohm"]} Ω。' if t["accepted"] else
-                     f'{t["rail"]} 未通过：'+"、".join(dict.fromkeys(i["evidence"] for i in t["reasons"]))+"。")
+                     f'{t["rail"]} 未通过：'+"、".join(dict.fromkeys(i["evidence"] for i in (t["reasons"] if "reasons" in t else t["verified"]["findings"])))+"。")
     facts.extend(plan.get("translator_review",[]))
     if not cloud:
         return " ".join(facts) or "当前声明工况下未发现异常。请核对未建模的时序与实际波形。"
@@ -146,7 +151,7 @@ class Desk:
             self.live=(session,context)
             self.src,self.profile,self.snapshot=None,profile,state
             return dict(version=self.version,report=state[2],source="编辑器 · "+context["page"],
-                        live=True,model=model_name())
+                        live=True,model=model_name(),agent=os.getenv("PINGUARD_PROVIDER")=="qwen")
         if op == "scan":
             if req["case"] == "custom":
                 if not req.get("source") or not req.get("profile"):
@@ -167,7 +172,7 @@ class Desk:
             self.src,self.profile,self.snapshot = source,profile,state
             self.version = secrets.token_hex(12)
             return dict(version=self.version,report=state[2],source=source.name,can_add=source.suffix.lower()==".net",
-                        model=model_name())
+                        model=model_name(),agent=os.getenv("PINGUARD_PROVIDER")=="qwen")
         if self.snapshot is None or req.get("version")!=self.version:
             raise ValueError("审查快照已失效，请重新检查")
         board,data,report = self.snapshot
@@ -176,7 +181,25 @@ class Desk:
         if op=="changed":
             return dict(changed=self.stamp!=modification_state(self.src,self.profile))
         if op=="export":
+            overview=getattr(self,"project_snapshot",None)
+            if overview and overview[0]==self.version:
+                return dict(html=render(dict(report,overview=overview[1])))
             return dict(html=render(report))
+        if op=="project":
+            question=req.get("question","")
+            if not isinstance(question,str) or len(question)>1200:
+                raise ValueError("工程问题请限制在 1200 字以内")
+            if not self.live and self.stamp!=modification_state(self.src,self.profile):
+                raise ValueError("工程或档案已变化，请重新检查")
+            if self.live:
+                pins,context=editor.capture(self.live[0])
+                parts=context.pop("parts")
+                if (context!=self.live[1] or pins!=board or
+                        review(pins,self.profile,live_parts=parts)!=self.snapshot):
+                    raise ValueError("编辑器或档案已变化，请重新检查")
+            result=project(board,data,report,question,req.get("project_cloud") is True,send=urlopen)
+            self.project_snapshot=(self.version,result)
+            return result
         net = req["net"]
         row = report["results"][net]
         if op=="datasheet":
@@ -221,6 +244,12 @@ class Desk:
             q = req["question"].strip()
             if not q or len(q)>1200:
                 raise ValueError("请输入 1 至 1200 字的问题")
+            if req.get("agent") is True:
+                if req.get("cloud") is not True:
+                    raise ValueError("请先确认允许向千问发送数据")
+                if not self.live and self.stamp!=modification_state(self.src,self.profile):
+                    raise ValueError("文件已变化，请重新检查")
+                return agent_review(board,data,net,row,q,send=urlopen)
             hits = [n for n in report["results"] if n.casefold() in q.casefold()]
             if hits:
                 net = max(hits,key=len)
@@ -255,9 +284,10 @@ class Desk:
         raise ValueError("该操作不可用，请核对候选和确认状态")
 
 
-def serve(out,port=0):
+def serve(out,port=0,desk=None):
     token=secrets.token_urlsafe(32)
-    desk=Desk(out)
+    if desk is None:
+        desk=Desk(out)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
             pass
