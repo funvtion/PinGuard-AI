@@ -49,8 +49,12 @@ def pcb(path):
 
 
 def protel(path):
+    yield from parse_protel(path.read_text(encoding="utf-8-sig"))
+
+
+def parse_protel(text):
     net = None
-    for line in path.read_text(encoding="utf-8-sig").splitlines():
+    for line in text.lstrip("\ufeff").splitlines():
         line = line.strip()
         if line == "(":
             net = ""
@@ -58,7 +62,9 @@ def protel(path):
             net = None
         elif line and net is not None:
             if net:
-                ref, pin = line.rsplit("-", 1)
+                ref, pin = line.split()[0].rsplit("-", 1)
+                if not ref or not pin:
+                    raise ValueError("网表端点无效")
                 yield net, f"{ref}.{pin}"
             else:
                 net = line
@@ -75,8 +81,12 @@ def read_board(source):
         if len(files) != 1:
             raise ValueError("请直接指定要检查的单个 .epcb2")
         p = files[0]
+    return group_pins(pcb(p) if p.suffix == ".epcb2" else protel(p))
+
+
+def group_pins(entries):
     nets, assigned = defaultdict(set), {}
-    for name, pin in (pcb(p) if p.suffix == ".epcb2" else protel(p)):
+    for name, pin in entries:
         if assigned.setdefault(pin, name) != name:
             raise ValueError(f"{pin} 同时连接多个网络")
         nets[name].add(pin)
