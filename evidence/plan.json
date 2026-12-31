@@ -1,0 +1,77 @@
+{
+  "net": "IRQ",
+  "baseline": {
+    "pins": [
+      "U1.5",
+      "U2.5"
+    ],
+    "findings": [
+      {
+        "code": "NO_PULL",
+        "evidence": "IRQ",
+        "action": "添加到兼容电源域的上拉电阻"
+      }
+    ],
+    "margins": [
+      {
+        "driver": "U1.5",
+        "receiver": "U2.5",
+        "nmh": null,
+        "nml": 0.4
+      }
+    ]
+  },
+  "trials": [
+    {
+      "rail": "VDD",
+      "accepted": true,
+      "pin": "R_NEW.1",
+      "other": "R_NEW.2",
+      "ohm": 2200,
+      "verified": {
+        "pins": [
+          "U1.5",
+          "U2.5",
+          "R_NEW.1"
+        ],
+        "findings": [],
+        "margins": [
+          {
+            "driver": "U1.5",
+            "receiver": "U2.5",
+            "nmh": 0.978,
+            "nml": 0.4
+          }
+        ],
+        "rise_ns": 149.125,
+        "range_ohm": [
+          969.9,
+          4425.823
+        ]
+      }
+    },
+    {
+      "rail": "USB",
+      "accepted": false,
+      "probe_ohm": 4700,
+      "reasons": [
+        {
+          "code": "OVER",
+          "evidence": "R_NEW.1 → U2.5  5 V > 3.6 V",
+          "action": "改用兼容电源或带方向控制的电平转换器"
+        },
+        {
+          "code": "OVER",
+          "evidence": "R_NEW.1 → U1.5  5 V > 3.6 V",
+          "action": "改用兼容电源或带方向控制的电平转换器"
+        },
+        {
+          "code": "SLOW",
+          "evidence": "318.58 ns > 300 ns",
+          "action": "减小等效上拉阻值或总线电容"
+        }
+      ]
+    }
+  ],
+  "translator_review": []
+}

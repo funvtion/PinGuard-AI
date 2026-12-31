@@ -1,0 +1,33 @@
+{
+  "net": "UART",
+  "baseline": {
+    "pins": [
+      "U1.1",
+      "U2.2"
+    ],
+    "findings": [
+      {
+        "code": "OVER",
+        "evidence": "U1.1 → U2.2  5 V > 3.6 V",
+        "action": "改用兼容电源或带方向控制的电平转换器"
+      },
+      {
+        "code": "BACKFEED",
+        "evidence": "U1.1 → U2.2 掉电仍有 5 V",
+        "action": "核实掉电容忍规格或增加隔离"
+      }
+    ],
+    "margins": [
+      {
+        "driver": "U1.1",
+        "receiver": "U2.2",
+        "nmh": 2.2,
+        "nml": 0.4
+      }
+    ]
+  },
+  "trials": [],
+  "translator_review": [
+    "SN74LVC1T45：仅作单向推挽候选，核对两侧供电、DIR、时序、掉电及驱动能力"
+  ]
+}

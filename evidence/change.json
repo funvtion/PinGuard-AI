@@ -1,0 +1,63 @@
+{
+  "before": {
+    "SDA": {
+      "pins": [
+        "R1.1",
+        "U1.1",
+        "U2.2"
+      ],
+      "findings": [
+        {
+          "code": "SLOW",
+          "evidence": "847.30 ns > 300 ns",
+          "action": "减小等效上拉阻值或总线电容"
+        }
+      ],
+      "margins": [
+        {
+          "driver": "U1.1",
+          "receiver": "U2.2",
+          "nmh": 0.9,
+          "nml": 0.4
+        }
+      ],
+      "rise_ns": 847.3,
+      "range_ohm": [
+        969.9,
+        3540.659
+      ],
+      "candidate": {
+        "pin": "R1.1",
+        "ohm": 1800
+      }
+    }
+  },
+  "after": {
+    "SDA": {
+      "pins": [
+        "R1.1",
+        "U1.1",
+        "U2.2"
+      ],
+      "findings": [],
+      "margins": [
+        {
+          "driver": "U1.1",
+          "receiver": "U2.2",
+          "nmh": 0.982,
+          "nml": 0.4
+        }
+      ],
+      "rise_ns": 152.514,
+      "range_ohm": [
+        969.9,
+        3540.659
+      ]
+    }
+  },
+  "change": {
+    "pin": "R1.1",
+    "ohm": 1800
+  },
+  "warning": "仅修改原理图 Value，需人工同步料号、BOM 和 PCB，并在 EDA 中复查"
+}

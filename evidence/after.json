@@ -1,0 +1,27 @@
+{
+  "total_networks": 2,
+  "reviewed": 1,
+  "results": {
+    "SDA": {
+      "pins": [
+        "R1.1",
+        "U1.1",
+        "U2.2"
+      ],
+      "findings": [],
+      "margins": [
+        {
+          "driver": "U1.1",
+          "receiver": "U2.2",
+          "nmh": 0.982,
+          "nml": 0.4
+        }
+      ],
+      "rise_ns": 152.514,
+      "range_ohm": [
+        969.9,
+        3540.659
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "total_networks": 2,
+  "reviewed": 1,
+  "results": {
+    "SDA": {
+      "pins": [
+        "R1.1",
+        "U1.1",
+        "U2.2"
+      ],
+      "findings": [
+        {
+          "code": "SLOW",
+          "evidence": "847.30 ns > 300 ns",
+          "action": "减小等效上拉阻值或总线电容"
+        }
+      ],
+      "margins": [
+        {
+          "driver": "U1.1",
+          "receiver": "U2.2",
+          "nmh": 0.9,
+          "nml": 0.4
+        }
+      ],
+      "rise_ns": 847.3,
+      "range_ohm": [
+        969.9,
+        3540.659
+      ],
+      "candidate": {
+        "pin": "R1.1",
+        "ohm": 1800
+      }
+    }
+  }
+}

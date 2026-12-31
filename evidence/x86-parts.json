@@ -1,0 +1,64 @@
+{
+  "net": "SMB_DATA_RESUME",
+  "pins": [
+    "PCH2.AE54",
+    "Q50.3",
+    "YR54.2"
+  ],
+  "parts": {
+    "PCH2": [
+      {
+        "sheet": "ADL S PCH 600 CLOCKPCIE.esch2",
+        "device": "ADL_S_PCH_EXT_4",
+        "value": "ALDERLAKE-Z690",
+        "inherited": true
+      },
+      {
+        "sheet": "ADL S PCH 600 DMIUSBAUDIO.esch2",
+        "device": "ADL_S_PCH_EXT_4",
+        "value": "ALDERLAKE-Z690",
+        "inherited": true
+      },
+      {
+        "sheet": "ADL S PCH 600 ESPIGPIO.esch2",
+        "device": "ADL_S_PCH_EXT_4",
+        "value": "ALDERLAKE-Z690",
+        "inherited": true
+      },
+      {
+        "sheet": "ADL S PCH 600 GND.esch2",
+        "device": "ADL_S_PCH_EXT_4",
+        "value": "ALDERLAKE-Z690",
+        "inherited": true
+      },
+      {
+        "sheet": "ADL S PCH 600 PWR.esch2",
+        "device": "ADL_S_PCH_EXT_4",
+        "value": "ALDERLAKE-Z690",
+        "inherited": true
+      },
+      {
+        "sheet": "ADL S PCH 600 SPIPM.esch2",
+        "device": "ADL_S_PCH_EXT_4",
+        "value": "ALDERLAKE-Z690",
+        "inherited": true
+      }
+    ],
+    "YR54": [
+      {
+        "sheet": "ADL S PCH 600 ESPIGPIO.esch2",
+        "device": "0402WGF2201TCE",
+        "value": "2.2kΩ",
+        "inherited": true
+      }
+    ],
+    "Q50": [
+      {
+        "sheet": "ADL S PCH 600 ESPIGPIO.esch2",
+        "device": "2N7002_C8545",
+        "value": "2N7002 SOT23",
+        "inherited": false
+      }
+    ]
+  }
+}

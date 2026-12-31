@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PinGuard · 接口审查</title>
+<style>
+body{margin:5vh auto;width:min(92%,960px);font:16px/1.6 system-ui;background:#f2f6f8;color:#163049}
+header{background:#112b41;color:white;padding:5%;border-radius:18px}strong,header b{color:#009984}header b{color:#74edcf}
+h1,h2,p{margin:6px 0}article{border-radius:14px;background:white;padding:24px;margin:16px 0;overflow-wrap:anywhere}
+span,li b{color:#b03720;font-weight:700}span{float:right}.ok span{color:#007666}li{margin:10px 0}small{display:block;color:#496278}
+input,button{padding:12px;border:1px solid #b6cbd4;border-radius:9px;margin-top:18px;background:white}button{cursor:pointer}
+</style><header><b>PIN GUARD　/　AI</b><h1>数字接口审查</h1>已审查 1 / 1 个网络　·　0 条提示</header>
+<input placeholder="搜索网络、位号或告警" oninput="filterRows()"><button onclick="only=!only;this.textContent=only?'显示全部':'只看待处理';filterRows()">只看待处理</button>
+<article class="ok"><span>声明条件内通过</span><h2>UART</h2><p>U1.1　U2.2</p><p>U1.1 → U2.2　NMH 0.6 V　NML 0.4 V</p><ul></ul></article><footer>范围仅限档案声明的网络和工况。未覆盖网络、瞬态和实际硬件仍需独立验证。</footer>
+<script>let only=false;function filterRows(){for(const a of document.querySelectorAll('article'))a.hidden=(only&&a.classList.contains('ok'))||!a.textContent.toLowerCase().includes(document.querySelector('input').value.toLowerCase())}</script></html>

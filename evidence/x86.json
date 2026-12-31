@@ -1,0 +1,26 @@
+{
+  "total_networks": 1103,
+  "reviewed": 1,
+  "results": {
+    "SMB_DATA_RESUME": {
+      "pins": [
+        "PCH2.AE54",
+        "Q50.3",
+        "YR54.2"
+      ],
+      "findings": [
+        {
+          "code": "UNKNOWN",
+          "evidence": "PCH2.AE54 缺少 'source'",
+          "action": "补齐数据手册、工况或端点档案"
+        },
+        {
+          "code": "UNKNOWN",
+          "evidence": "Q50.3 缺少 'source'",
+          "action": "补齐数据手册、工况或端点档案"
+        }
+      ],
+      "margins": []
+    }
+  }
+}

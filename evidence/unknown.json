@@ -1,0 +1,20 @@
+{
+  "total_networks": 1,
+  "reviewed": 1,
+  "results": {
+    "UART": {
+      "pins": [
+        "U1.1",
+        "U2.2"
+      ],
+      "findings": [
+        {
+          "code": "UNKNOWN",
+          "evidence": "U2.2 缺少 'source'",
+          "action": "补齐数据手册、工况或端点档案"
+        }
+      ],
+      "margins": []
+    }
+  }
+}
