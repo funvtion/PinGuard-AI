@@ -42,6 +42,27 @@ with sync_playwright() as pw:
         pause(5000)
     expect(page.locator("#apply")).to_be_visible()
     page.screenshot(path=output/"ui.png")
+    if "--session" in sys.argv:
+        session=sys.argv[sys.argv.index("--session")+1]
+        page.set_default_timeout(150000)
+        page.select_option("#case","live")
+        page.select_option("#windows",session)
+        page.fill("#profile","examples/x86.json")
+        page.fill("#compare","../viewer_ref/samples/X86-PC-eprj3")
+        pause(1800)
+        click("#scan")
+        expect(page.locator("#status")).to_contain_text("已从画布读取",timeout=150000)
+        expect(page.locator("#content")).to_contain_text("完全一致 847")
+        pause(3500)
+        click("#targets button:has-text('YR54')")
+        expect(page.locator("#status")).to_contain_text("已选中 YR54",timeout=150000)
+        expect(page.locator('#preview img')).to_be_visible()
+        pause(3500)
+        page.screenshot(path=output/"live.png")
+        click("#content details:first-of-type summary")
+        pause(4500)
+        choose("slow")
+        page.set_default_timeout(12000)
     pause(3500)
     if (ROOT.parent/"viewer_ref/samples/X86-PC-eprj3").exists():
         choose("x86")
@@ -100,6 +121,6 @@ with sync_playwright() as pw:
         import imageio_ffmpeg
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-loglevel","error","-y","-i",str(video.path()),
                         "-c:v","libx264","-crf","17","-pix_fmt","yuv420p","-movflags","+faststart",
-                        str(ROOT/"docs/workbench.mp4")],check=True)
+                        str(ROOT/"docs"/("live.mp4" if "--session" in sys.argv else "workbench.mp4"))],check=True)
 server.shutdown()
 print("browser checks passed")

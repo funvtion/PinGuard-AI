@@ -16,8 +16,11 @@ Windows 双击仓库根目录的 **启动工作台.cmd**，或在仓库运行 `p
 
 ## 联动 EDA
 
+推荐使用 [直接连接编辑器](editor.md)。工作台已通过专业版 4.1.148 实测，支持读取当前原理图、定位和预览。以下为文件模式的备选方式。
+
+
 - **文件监看**。导入本地工程后勾选“保存后自动检查”，工作台每 3 秒查看相关 PCB、原理图和档案的大小与修改时间。保存后会重新计算并清空旧对话。正在输入、确认改版或查看复验副本时暂不刷新。只改原理图连接时还需要同步到 PCB，或导出新的网表。检测到写入中途变化请待保存结束后重新检查。
-- **当前原理图导出**。在支持扩展 API 的嘉立创 EDA 专业版中打开目标原理图，等待画布稳定。在具有 eda 上下文的扩展执行环境中运行 [导出脚本](../tools/export-active.js)，保存 PinGuard.net，在工作台导入，之后可覆盖同一份导出文件触发检查。该脚本使用官方 [getNetlistFile](https://prodocs.lceda.cn/cn/api/reference/pro-api.sch_manufacturedata.getnetlistfile.html) 与 [saveFile](https://prodocs.lceda.cn/cn/api/reference/pro-api.sys_filesystem.savefile.html)。仅用模拟宿主验证接口调用与异常处理，未做桌面端联调。不读取未保存画布的实时变化。
+- **当前原理图导出**。在支持扩展 API 的嘉立创 EDA 专业版中打开目标原理图，等待画布稳定。在具有 eda 上下文的扩展执行环境中运行 [导出脚本](../tools/export-active.js)，保存 PinGuard.net，在工作台导入，之后可覆盖同一份导出文件触发检查。该脚本使用官方 [getNetlistFile](https://prodocs.lceda.cn/cn/api/reference/pro-api.sch_manufacturedata.getnetlistfile.html) 与 [saveFile](https://prodocs.lceda.cn/cn/api/reference/pro-api.sys_filesystem.savefile.html)。独立导出脚本的保存对话框仅用模拟宿主测试。不读取未保存画布的实时变化。
 
 ## 可选模型问答
 

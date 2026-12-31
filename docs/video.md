@@ -2,7 +2,13 @@
 
 #嘉立创EDA AI生态热身赛
 
-## 新版 · 工作台实操录屏
+## 当前版本 · 真实编辑器联调
+
+[播放工作台与编辑器联调录屏](live.mp4) · [下载 MP4](https://raw.githubusercontent.com/funvtion/PinGuard-AI/main/docs/live.mp4) · [复现步骤](editor.md)
+
+使用 Edge 录制工作台，调用后台嘉立创 EDA 专业版，读取 1,103 个网络并定位 YR54。画布由编辑器回传。X86 测试副本已做过改值试验，原始档案与副本不一致时会产生 VALUE 提示。后半段改用本地教学数据，演示试算、缺失参数和副本修复。视频未录制外部模型对话，X86 的 Source API 写入另见 [独立脚本](../tools/eda_trial.py)。
+
+## 初版工作台实操录屏
 
 [查看 67 秒录屏](workbench.mp4) · [直接下载](https://raw.githubusercontent.com/funvtion/PinGuard-AI/main/docs/workbench.mp4) · [工作台使用说明](studio.md)
 
