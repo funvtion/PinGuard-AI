@@ -66,8 +66,10 @@ def explain(name, row, plan, question, cloud):
     if "candidate" in row:
         facts.append(f'建议在副本试用 {row["candidate"]["ohm"]} Ω，再读回校验。')
     for t in plan.get("trials",[]):
+        if t["accepted"] and t["ohm"]==row.get("candidate",{}).get("ohm"):
+            continue
         facts.append(f'{t["rail"]} 可试用 {t["ohm"]} Ω。' if t["accepted"] else
-                     f'{t["rail"]} 未通过：'+"、".join(i["code"] for i in t["reasons"])+"。")
+                     f'{t["rail"]} 未通过：'+"、".join(dict.fromkeys(i["evidence"] for i in t["reasons"]))+"。")
     facts.extend(plan.get("translator_review",[]))
     if not cloud:
         return " ".join(facts) or "当前声明工况下未发现异常。请核对未建模的时序与实际波形。"
@@ -136,6 +138,8 @@ class Desk:
                 net = max(hits,key=len)
                 row = report["results"][net]
             plan = {} if any(f["code"]=="VALUE" for f in row["findings"]) else propose(board,data,net)
+            for t in plan.get("trials",[]):
+                t["volts"]=data["rails"][t["rail"]]
             return dict(net=net,plan=plan,reply=explain(net,row,plan,q,req.get("cloud")))
         if op=="apply" and req.get("confirm") is True and row.get("candidate"):
             if read(self.src,self.profile)!=self.snapshot:
@@ -145,8 +149,10 @@ class Desk:
             after=read(dest/"project",dest/"profile.json")[2]
             if after["results"][net]["findings"]:
                 raise ValueError("副本读回未通过，请检查 "+str(dest))
-            self.version=None
-            return dict(after=after,warning=change["warning"],path=str(dest))
+            self.version=secrets.token_hex(12)
+            self.snapshot=read(dest/"project",dest/"profile.json")
+            self.src,self.profile=dest/"project",dest/"profile.json"
+            return dict(after=after,version=self.version,warning=change["warning"],path=str(dest))
         raise ValueError("该操作不可用，请核对候选和确认状态")
 
 

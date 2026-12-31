@@ -1,0 +1,155 @@
+const $=q=>document.querySelector(q)
+const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const token=location.hash.slice(1)
+let state,net,working=false
+const statusLine=s=>$('#status').textContent=s
+async function api(op,params={}){
+  const r=await fetch('/api',{method:'POST',headers:{'X-PinGuard':token,'Content-Type':'application/json'},
+    body:JSON.stringify({op,net,version:state?.version,...params})})
+  const result=await r.json()
+  if(!r.ok)throw Error(result.error||'请从启动程序重新打开工作台')
+  return result
+}
+async function busy(fn){
+  if(working)return
+  working=true
+  document.querySelectorAll('button,select,input,textarea').forEach(e=>e.disabled=true)
+  try{await fn()}catch(e){statusLine('操作未完成 · '+e.message)}
+  finally{
+    working=false
+    document.querySelectorAll('button,select,input,textarea').forEach(e=>e.disabled=false)
+    $('#export').disabled=!state
+
+  }
+}
+function message(who,txt,user=false){
+  let el=document.createElement('div')
+  el.className='msg'+(user?' user':'')
+  el.innerHTML='<small>'+esc(who)+'</small>'+esc(txt)
+  $('#messages').append(el)
+  $('#messages').scrollTop=$('#messages').scrollHeight
+}
+function badge(count){return count?'<span class="badge risk">'+count+' 项提示</span>':'<span class="badge">工况内通过</span>'}
+function nav(){
+  if(!state)return
+  const r=state.report
+  $('#stats').innerHTML='<b>'+r.reviewed+'</b> / '+r.total_networks+' 个网络'
+  $('nav').replaceChildren()
+  let filter=$('#search').value.toLowerCase()
+  for(const [name,row] of Object.entries(r.results)){
+    if(![name,...row.pins].join(' ').toLowerCase().includes(filter))continue
+    let btn=document.createElement('button')
+    btn.className=net===name?'selected':''
+    btn.innerHTML=esc(name)+' <span class="badge '+(row.findings.length?'risk':'')+'">'+(row.findings.length||'✓')+'</span>'
+    btn.onclick=()=>{if(!working){net=name;draw()}}
+    $('nav').append(btn)
+  }
+}
+function circuit(row,title){
+  if(row.pulls.length!==1)return ''
+  let p=row.pulls[0], ends=row.pins.filter(x=>!x.startsWith(p.ref+'.'))
+  if(ends.length!==2)return ''
+  return '<figure><figcaption>'+esc(title)+' · 局部连接示意</figcaption><svg viewBox="0 0 440 176" role="img" aria-label="上拉连接">'+
+   '<g fill="none" stroke="#007c70" stroke-width="2.5"><path d="M202 32h36m-18 0v14l-7 5 14 9-14 9 14 9-14 9 7 5v37M107 129h226"/><circle cx="220" cy="129" r="4" fill="#007c70"/>'+
+   '<rect x="9" y="108" width="98" height="42" rx="7" fill="white"/><rect x="333" y="108" width="98" height="42" rx="7" fill="white"/></g>'+
+   '<g fill="#143249" font-family="Consolas,monospace" font-size="16" text-anchor="middle">'+
+   '<text x="220" y="22">'+esc(p.rail)+'</text><text x="247" y="75" text-anchor="start">'+esc(p.ref)+' · '+esc(p.ohm)+' Ω</text>'+
+   '<text x="58" y="134">'+esc(ends[0])+'</text><text x="382" y="134">'+esc(ends[1])+'</text><text x="220" y="156">'+esc(net)+'</text></g></svg></figure>'
+}
+function metric(label,v){return '<div><small>'+esc(label)+'</small><b>'+esc(v)+'</b></div>'}
+function draw(){
+  nav()
+  let r=state.report,row=r.results[net], old=state.fixed?.results[net],m=row.margins[0]
+  let html='<div class="row"><h2>'+esc(net)+'</h2>'+badge(row.findings.length)+'</div><div class="muted">'+row.pins.map(esc).join('　·　')+'</div>'
+  if(old)html+='<div class="compare">'+circuit(old,'修改前')+circuit(row,'副本读回')+'</div>'
+  else html+=circuit(row,'当前工程')
+  let metrics=''
+  if(old)metrics+=metric('修改前',old.rise_ns+' ns')
+  if(row.rise_ns!=null)metrics+=metric(old?'修改后':'上升时间',row.rise_ns+' ns')+metric('时间上限',row.limit+' ns')
+  if(m&&!old)metrics+=metric('高电平裕量',m.nmh==null?'—':m.nmh+' V')+metric('低电平裕量',m.nml+' V')
+  if(metrics)html+='<div class="metrics">'+metrics+'</div>'
+  if(row.margins.length>1)html+='<small>上方为第一对端点</small>'+row.margins.map(pair=>'<p>'+esc(pair.driver)+' → '+esc(pair.receiver)+'　'+esc(pair.nmh)+' / '+esc(pair.nml)+' V</p>').join('')
+  for(const f of row.findings)html+='<div class="finding"><b>'+esc(f.code)+'</b>'+esc(f.evidence)+'<small>'+esc(f.action)+'</small></div>'
+  let trials=state.plans?.[net]?.trials
+  if(trials?.length&&!old){
+    html+='<h3>上拉试算 · 仅在内存中比较</h3>'
+    for(let t of trials){
+      let summary=t.accepted?t.ohm+' Ω · '+t.verified.rise_ns+' ns':t.reasons.map(i=>esc(i.evidence)).join('<br>')
+      html+='<div class="trial"><span class="badge '+(t.accepted?'':'risk')+'">'+esc(t.rail)+' · '+esc(t.volts)+' V</span><div><b>'+(t.accepted?'候选方案':'排除')+'</b><br>'+summary+'</div></div>'
+    }
+  }
+  if(row.range_ohm)html+='<p>可用上拉范围　'+row.range_ohm.map(esc).join(' – ')+' Ω</p>'
+  let parts=Object.entries(r.parts).filter(([ref])=>row.pins.some(x=>x.startsWith(ref+'.')))
+  if(parts.length)html+='<details '+(row.pulls.length&&row.pins.length>2&&!row.candidate&&!old?'open':'')+'><summary>原理图器件与阻值</summary>'+parts.map(([ref,values])=>'<p>'+esc(ref)+'　'+esc(values[0].device)+'　'+esc(values[0].value)+(values[0].inherited?' · 库继承':'')+'</p>').join('')+'</details>'
+  if(old)html+='<footer>'+esc(state.warning)+'<br>副本目录　'+esc(state.path)+'</footer>'
+  if(row.candidate&&!state.fixed)html+='<button id="apply" class="primary">创建修复副本 · '+esc(row.candidate.ohm)+' Ω</button>'
+  $('#content').innerHTML=html
+  if($('#apply'))$('#apply').onclick=()=>{
+    $('#summary').textContent=net+' · '+row.candidate.pin+'　'+row.pulls[0].ohm+' Ω → '+row.candidate.ohm+' Ω'
+    $('dialog').showModal()
+  }
+}
+function clear(){
+  state=null;net=null
+  for(const id of ['#content','#stats','nav','#messages'])$(id).replaceChildren()
+  $('#search').value=$('#ask').value=''
+  $('#cloud').checked=false
+  $('#cloudbox').hidden=true
+  $('#mode').textContent='本机运行'
+  $('#export').disabled=true
+}
+function scan(){return busy(async()=>{
+  clear()
+  statusLine('正在读取工程与档案…')
+  state=await api('scan',{case:$('#case').value,source:$('#source').value,profile:$('#profile').value})
+  net=Object.keys(state.report.results)[0]
+  $('#cloudbox').hidden=!state.model
+  statusLine(state.source+'　/　已从磁盘读取 · '+Object.values(state.report.results).reduce((n,x)=>n+x.findings.length,0)+' 条提示')
+  message('本地规则','可以指定网络，例如“检查 UART”或“比较 IRQ 上拉方案”。修改工程需要单独确认。')
+  draw()
+})}
+$('#case').onchange=()=>{
+  clear()
+  $('#custom').hidden=$('#case').value!=='custom'
+  if($('#custom').hidden)scan()
+  else statusLine('选择已保存的工程和参数档案后点击检查。')
+}
+$('#scan').onclick=scan
+$('#search').oninput=nav
+for(const field of ['source','profile']){
+  $('#'+field).oninput=clear
+  $('#pick'+field[0].toUpperCase()+field.slice(1)).onclick=()=>busy(async()=>{
+    const result=await api('browse',{field})
+    if(result.path){clear();$('#'+field).value=result.path}
+  })
+}
+$('#cancel').onclick=()=>$('dialog').close()
+$('#confirm').onclick=()=>busy(async()=>{
+  $('dialog').close()
+  statusLine('正在创建副本并重新读取…')
+  let r=await api('apply',{confirm:true})
+  state.version=r.version;state.plans=null;state.fixed=state.report;state.report=r.after;state.path=r.path;state.warning=r.warning
+  draw()
+  statusLine('已完成副本复验 · 原始工程未改动 · 重新检查可返回原工程')
+  message('副本读回',net+' 已复验。请在 EDA 中检查料号及同步状态。')
+})
+$('#export').onclick=()=>busy(async()=>{
+  let r=await api('export'),a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([r.html],{type:'text/html'}));a.download='PinGuard.html';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+})
+$('#cloud').onchange=()=>$('#mode').textContent=$('#cloud').checked?state.model:'本机运行'
+function ask(q){return busy(async()=>{
+  if(!state)throw Error('请先检查工程')
+  const cloud=$('#cloud').checked
+  message('你',q,true)
+  $('#ask').value=''
+  let r=await api('ask',{question:q,cloud})
+  net=r.net;state.plans??=Object.create(null);state.plans[net]=r.plan;draw()
+  message((cloud?state.model:'本地规则')+' · '+net,r.reply)
+})}
+$('form').onsubmit=e=>{e.preventDefault();ask($('#ask').value)}
+$('#ask').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}}
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>ask(b.textContent))
+scan()
+
