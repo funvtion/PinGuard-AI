@@ -1,0 +1,8 @@
+__pycache__/
+.env*
+.venv/
+out/
+*.eprj3
+*.log
+*.local.*
+
