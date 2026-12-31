@@ -1,0 +1,4 @@
+{"type": "DOCHEAD", "ticket": 0, "id": ""}||{"docType": "SCH_PAGE"}|
+{"type": "COMPONENT", "ticket": 1, "id": "r"}||{}|
+{"type": "ATTR", "ticket": 2, "id": "a"}||{"parentId": "r", "key": "Designator", "value": "R1"}|
+{"type": "ATTR", "ticket": 3, "id": "b"}||{"parentId": "r", "key": "Value", "value": "10k"}|

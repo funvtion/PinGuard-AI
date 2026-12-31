@@ -1,0 +1,14 @@
+{"type": "DOCHEAD", "ticket": 0, "id": ""}||{"docType": "PCB"}|
+{"type": "COMPONENT", "ticket": 1, "id": "U1"}||{}|
+{"type": "ATTR", "ticket": 2, "id": "U1a"}||{"key": "Designator", "parentId": "U1", "value": "U1"}|
+{"type": "COMPONENT", "ticket": 3, "id": "U2"}||{}|
+{"type": "ATTR", "ticket": 4, "id": "U2a"}||{"key": "Designator", "parentId": "U2", "value": "U2"}|
+{"type": "COMPONENT", "ticket": 5, "id": "R1"}||{}|
+{"type": "ATTR", "ticket": 6, "id": "R1a"}||{"key": "Designator", "parentId": "R1", "value": "R1"}|
+{"type": "COMPONENT", "ticket": 7, "id": "J1"}||{}|
+{"type": "ATTR", "ticket": 8, "id": "J1a"}||{"key": "Designator", "parentId": "J1", "value": "J1"}|
+{"type": "PAD_NET", "ticket": 9, "id": "[\"PAD_NET\", \"U1\", \"1\", \"pad1\"]"}||{"padNet": "SDA"}|
+{"type": "PAD_NET", "ticket": 10, "id": "[\"PAD_NET\", \"U2\", \"2\", \"pad2\"]"}||{"padNet": "SDA"}|
+{"type": "PAD_NET", "ticket": 11, "id": "[\"PAD_NET\", \"R1\", \"1\", \"pad1\"]"}||{"padNet": "SDA"}|
+{"type": "PAD_NET", "ticket": 12, "id": "[\"PAD_NET\", \"R1\", \"2\", \"pad2\"]"}||{"padNet": "VDD"}|
+{"type": "PAD_NET", "ticket": 13, "id": "[\"PAD_NET\", \"J1\", \"1\", \"pad1\"]"}||{"padNet": "VDD"}|
