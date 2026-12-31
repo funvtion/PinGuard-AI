@@ -1,0 +1,47 @@
+"""PinGuard command line and agent tool surface."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from board import read_board
+from rules import check
+from repair import repair
+
+
+def run():
+    parser = argparse.ArgumentParser(description="PinGuard AI")
+    parser.add_argument("board")
+    parser.add_argument("profile", nargs="?")
+    parser.add_argument("--net")
+    parser.add_argument("--apply-copy", metavar="NEW_DIR")
+    parser.add_argument("--html", metavar="NEW_FILE")
+    args = parser.parse_args()
+    board = read_board(args.board)
+    if not args.profile:
+        if args.apply_copy or args.html:
+            parser.error("请提供档案")
+        return board if not args.net else {args.net:board[args.net]}
+    profile = json.loads(Path(args.profile).read_text(encoding="utf-8-sig"))
+    if args.apply_copy:
+        if not args.net or args.html:
+            parser.error("修改副本需要 --net，报告请在复验阶段生成")
+        return repair(args.board, profile, args.net, args.apply_copy)
+    rows = check(board, profile)
+    if args.net:
+        rows = {args.net:rows[args.net]}
+    report = dict(total_networks=len(board), reviewed=len(rows), results=rows)
+    if args.html:
+        from report import render
+        with open(args.html,"x",encoding="utf8") as f:
+            f.write(render(report))
+    return report
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        print(json.dumps(run(), ensure_ascii=False, indent=2, allow_nan=False))
+    except (OSError, KeyError, ValueError, IndexError, TypeError, AttributeError) as exc:
+        print(f"PinGuard: {exc}", file=sys.stderr)
+        sys.exit(2)
+

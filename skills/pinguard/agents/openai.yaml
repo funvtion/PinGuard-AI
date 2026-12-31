@@ -1,0 +1,4 @@
+interface:
+  display_name: "PinGuard AI"
+  short_description: "核验嘉立创 EDA 数字接口的电平、驱动和 I²C 上拉，并复验修复副本"
+  default_prompt: "用 $pinguard 检查数字接口，解释风险并提出可复验的修改。"
