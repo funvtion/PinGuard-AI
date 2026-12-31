@@ -15,7 +15,13 @@ from repair import resistor
 PAGE="ADL S PCH 600 ESPIGPIO"
 NET="SMB_DATA_RESUME"
 PREPARE="""
-if(!await eda.dmt_Project.waitForReady(__CLI__.args.path))throw Error("工程未就绪");
+let project;
+for(let i=0;i<120;i++){
+  project=await eda.dmt_Project.getCurrentProjectInfo();
+  if(project?.uuid && await eda.dmt_Project.waitForReady(project.uuid,3000))break;
+  await new Promise(resolve=>setTimeout(resolve,500));
+}
+if(!project?.uuid)throw Error("工程未就绪");
 const p=(await eda.dmt_Schematic.getAllSchematicPagesInfo()).find(x=>x.name===__CLI__.args.page);
 if(!p)throw Error("缺少样例页");
 const tab=await eda.dmt_EditorControl.openDocument(p.uuid);
@@ -67,7 +73,7 @@ def test_copy(sid,entry):
                    Path(s["path"]).resolve()==entry.resolve() for s in sessions):
             raise ValueError("拒绝写入非测试会话")
     verify()
-    if invoke(sid,PREPARE,page=PAGE,path=entry.as_posix())!=PAGE:
+    if invoke(sid,PREPARE,page=PAGE)!=PAGE:
         raise ValueError("样例页加载失败")
     board,ctx=capture(sid)
     ctx.pop("parts")

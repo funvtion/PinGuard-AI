@@ -184,7 +184,12 @@ class Desk:
             ref=req["ref"]
             if ref not in {p.rsplit(".",1)[0] for p in row["pins"]}:
                 raise ValueError("器件不属于当前网络")
-            return editor.locate(*self.live,ref)
+            focus=editor.locate(*self.live,ref)
+            try:
+                focus["image"]=editor.preview(*self.live)
+            except (ValueError,OSError):
+                focus["image"]=None
+            return focus
         if op=="ask":
             q = req["question"].strip()
             if not q or len(q)>1200:
@@ -225,7 +230,7 @@ def serve(out,port=0):
             self.send_response(status)
             self.send_header("Content-Type",mime+"; charset=utf-8")
             self.send_header("Cache-Control","no-store")
-            self.send_header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
+            self.send_header("Content-Security-Policy","default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
             self.send_header("Content-Length",str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)

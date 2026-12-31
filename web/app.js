@@ -53,7 +53,7 @@ function circuit(row,title){
    '<g fill="none" stroke="#007c70" stroke-width="2.5"><path d="M202 32h36m-18 0v14l-7 5 14 9-14 9 14 9-14 9 7 5v37M107 129h226"/><circle cx="220" cy="129" r="4" fill="#007c70"/>'+
    '<rect x="9" y="108" width="98" height="42" rx="7" fill="white"/><rect x="333" y="108" width="98" height="42" rx="7" fill="white"/></g>'+
    '<g fill="#143249" font-family="Consolas,monospace" font-size="16" text-anchor="middle">'+
-   '<text x="220" y="22">'+esc(p.rail)+'</text><text x="247" y="75" text-anchor="start">'+esc(p.ref)+' · '+esc(p.value||p.ohm+' Ω')+'</text>'+
+   '<text x="220" y="22">'+esc(p.rail)+'</text><text x="247" y="75" text-anchor="start">'+esc(p.ref)+' · '+esc(row.findings.some(f=>f.code==='VALUE')?p.value:p.ohm+' Ω')+'</text>'+
    '<text x="58" y="134">'+esc(ends[0])+'</text><text x="382" y="134">'+esc(ends[1])+'</text><text x="220" y="156">'+esc(net)+'</text></g></svg></figure>'
 }
 function metric(label,v){return '<div><small>'+esc(label)+'</small><b>'+esc(v)+'</b></div>'}
@@ -67,7 +67,7 @@ function draw(){
     html+='<details><summary>全板对比 · 完全一致 '+delta.exact+' · 仅名称不同 '+delta.renamed+' · 待核实 '+delta.schematic_only.length+' / '+delta.pcb_only.length+'</summary><small>按完整端点集合匹配，以下各列最多展示每组前六个端点。差异需结合实际装配核对。</small><div class="compare"><div><b>原理图</b>'+items('schematic_only')+'</div><div><b>PCB</b>'+items('pcb_only')+'</div></div></details>'
   }
   if(state.live){
-    html+='<div id="targets"></div>'
+    html+='<div id="targets"></div><div id="preview"></div>'
   }
   if(old)html+='<div class="compare">'+circuit(old,'修改前')+circuit(row,'副本读回')+'</div>'
   else html+=circuit(row,'当前工程')
@@ -98,8 +98,15 @@ function draw(){
       const button=document.createElement('button')
       button.textContent='定位 '+ref
       button.onclick=()=>busy(async()=>{
+        $('#preview').replaceChildren()
         statusLine('正在定位 '+ref+'…')
         let result=await api('locate',{ref})
+        if(result.image){
+          const img=new Image()
+          img.src='data:'+result.image.mime+';base64,'+result.image.base64
+          img.alt='编辑器画布 · '+ref
+          $('#preview').append(img)
+        }
         statusLine('已选中 '+result.ref+' · '+result.page)
       })
       $('#targets').append(button)
@@ -134,7 +141,7 @@ function discover(){return busy(async()=>{
   $('#windows').replaceChildren()
   statusLine('查询嘉立创 EDA 会话中…')
   const {windows}=await api('sessions')
-  for(const w of windows)$('#windows').add(new Option((w.hidden?'后台 · ':'')+w.title,w.id))
+  for(const w of windows)$('#windows').add(new Option((w.hidden?'后台 · ':'')+w.title+' · '+String(w.id).slice(0,6),w.id))
   statusLine(windows.length?'选择窗口及 JSON 档案后点击重新检查':'未找到窗口，请在专业版中打开原理图后刷新')
 })}
 $('#discover').onclick=discover

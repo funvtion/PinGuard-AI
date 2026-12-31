@@ -48,7 +48,7 @@ def sessions():
     health = call("doctor")
     if not health.get("connected") or not health.get("versionMatch"):
         raise ValueError("编辑器未连接或桥接版本不一致，请重新打开桌面客户端")
-    return [dict(id=s["sessionId"],title=s.get("title") or Path(s.get("path") or "").name or "未命名窗口",
+    return [dict(id=s["sessionId"],title=Path(s.get("path") or "").name or s.get("title") or "未命名窗口",
                  mode=s.get("mode"),hidden=s.get("headless"))
             for s in call("session","list") if s["status"] not in ("closed","aborted")]
 
@@ -87,7 +87,9 @@ await guard();
 if(!await eda.sch_SelectControl.doSelectPrimitives([id]))throw Error("未选中目标器件");
 const ids=await eda.sch_SelectControl.getAllSelectedPrimitives_PrimitiveId();
 if(!ids.includes(id))throw Error("无法确认器件选中状态");
-await eda.dmt_EditorControl.zoomToSelectedPrimitives(tab);
+const x=items[0].getState_X(), y=items[0].getState_Y();
+if(!await eda.dmt_EditorControl.zoomTo(x,y,200,tab))
+    throw Error("选中成功但缩放失败");
 return {ref,id,page:page.name};
 """
 
@@ -143,3 +145,28 @@ def compare(schematic, pcb):
             renamed+=1
     return dict(exact=exact,renamed=renamed,schematic_only=changes,
                 pcb_only=[dict(net=n,pins=list(pins)) for pins,n in index.items()])
+
+PREVIEW=CONTEXT+"""
+const {tab,project}=__CLI__.args;
+if(doc.tabId!==tab || doc.parentProjectUuid!==project)throw Error("图页已切换，请重新检查");
+const blob=await eda.dmt_EditorControl.getCurrentRenderedAreaImage(tab);
+if(!blob || !blob.size || blob.size>6000000)throw Error("当前画布无法预览");
+const bytes=new Uint8Array(await blob.arrayBuffer());
+let raw="";
+for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+await guard();
+return {mime:blob.type,base64:btoa(raw)};
+"""
+
+
+def preview(session,context):
+    import base64
+    image=invoke(session,PREVIEW,tab=context["tab"],project=context["project"])
+    if not isinstance(image,dict) or not isinstance(image.get("base64"),str) or not image.get("mime"):
+        raise ValueError("未收到画布图片")
+    data=base64.b64decode(image["base64"],validate=True)
+    if not data.startswith((b"\x89PNG\r\n",b"\xff\xd8\xff",b"RIFF")):
+        raise ValueError("未知的画布图像格式")
+    if image["mime"] not in ("image/png","image/jpeg","image/webp"):
+        raise ValueError("不支持的画布格式")
+    return image
