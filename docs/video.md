@@ -2,7 +2,11 @@
 
 #嘉立创EDA AI生态热身赛
 
-## 当前版本 · 真实编辑器联调
+## 追加演示 · PDF 补参与新增上拉
+
+[31 秒实操录屏](datasheet.mp4)展示如何对照 TI 文本手册确认输入参数，再为 IRQ 生成上拉网表副本并复查。[复现指南](datasheet.md)
+
+## 真实编辑器联调
 
 [播放工作台与编辑器联调录屏](live.mp4) · [下载 MP4](https://raw.githubusercontent.com/funvtion/PinGuard-AI/main/docs/live.mp4) · [复现步骤](editor.md)
 

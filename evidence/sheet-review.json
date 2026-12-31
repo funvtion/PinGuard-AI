@@ -1,0 +1,21 @@
+{
+  "total_networks": 1,
+  "reviewed": 1,
+  "results": {
+    "UART": {
+      "pins": [
+        "U1.1",
+        "U2.2"
+      ],
+      "findings": [],
+      "margins": [
+        {
+          "driver": "U1.1",
+          "receiver": "U2.2",
+          "nmh": 0.9,
+          "nml": 0.4
+        }
+      ]
+    }
+  }
+}

@@ -22,6 +22,10 @@ Windows 双击仓库根目录的 **启动工作台.cmd**，或在仓库运行 `p
 - **文件监看**。导入本地工程后勾选“保存后自动检查”，工作台每 3 秒查看相关 PCB、原理图和档案的大小与修改时间。保存后会重新计算并清空旧对话。正在输入、确认改版或查看复验副本时暂不刷新。只改原理图连接时还需要同步到 PCB，或导出新的网表。检测到写入中途变化请待保存结束后重新检查。
 - **当前原理图导出**。在支持扩展 API 的嘉立创 EDA 专业版中打开目标原理图，等待画布稳定。在具有 eda 上下文的扩展执行环境中运行 [导出脚本](../tools/export-active.js)，保存 PinGuard.net，在工作台导入，之后可覆盖同一份导出文件触发检查。该脚本使用官方 [getNetlistFile](https://prodocs.lceda.cn/cn/api/reference/pro-api.sch_manufacturedata.getnetlistfile.html) 与 [saveFile](https://prodocs.lceda.cn/cn/api/reference/pro-api.sys_filesystem.savefile.html)。独立导出脚本的保存对话框仅用模拟宿主测试。不读取未保存画布的实时变化。
 
+## 输入资料与上拉网表
+
+参见 [PDF 提取、确认与网表复验](datasheet.md)。
+
 ## 可选模型问答
 
 在启动前配置兼容 Chat Completions 的服务，例如 PowerShell 下的本地服务。将模型名替换为已安装的真实模型。
@@ -33,6 +37,18 @@ python studio.py
 ```
 
 如服务需要授权，由本机环境提供 PINGUARD_KEY。请勿在源码、截图或聊天中暴露密钥。只有勾选发送选项后才会请求配置的服务。每次发送当前问题、选中网络名、该网络审查结果及试算数据，不发送完整工程或对话历史。模型只能给出文字说明，不能调用写入。界面模型适配器采用模拟响应测试，未计入厂商实测数量。原有 [Codex Skill](agent.md) 仍可独立使用。
+
+### 火山方舟
+
+可显式选择方舟，通过本地 ARK_API_KEY 环境变量授权。将 PINGUARD_MODEL 设为账号已经开通且支持非思考模式的文本模型 ID 或推理接入点。此设置仅对当前终端有效。
+
+```powershell
+$env:PINGUARD_PROVIDER = "ark"
+$env:PINGUARD_MODEL = "已开通的模型或接入点ID"
+python studio.py
+```
+
+发送前需在界面勾选模型选项。可能产生调用费用。每个问题最多发送一次，不自动重试。发送的网络证据可能包含来源文件名，请先确认有权分享。方舟密钥仅用于固定官方地址，不跟随重定向。遇到 ModelNotOpen 请核实账号权限，模型列表中的 Published 仅代表已发布。尚未获得该服务的成功推理结果，不计入赛事已验证厂商。
 
 ## 验证
 

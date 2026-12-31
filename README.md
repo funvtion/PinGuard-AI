@@ -6,6 +6,12 @@
 
 一条 UART 线的逻辑高电平裕量可以为正，同时接收端已经过压。PinGuard 让 Codex 沿实际网络核对端点，分别检查逻辑门限、耐压、掉电、驱动和开漏上拉。模型选择检查、试算或副本修改工具，Python 返回可复算的证据。资料不足时标为待核实。
 
+## 从手册补充参数，生成上拉网表草案
+
+[31 秒操作录像](docs/datasheet.mp4) · [实测参数及复现步骤](docs/datasheet.md)
+
+运行 `python -m pip install -r requirements-pdf.txt` 安装可选依赖。选择“缺少参数 · UART”后，可从本地 PDF 提取输入门限、推荐上限、绝对最大值与电流候选。逐项核对后另存档案复查。选择“多故障”中的 IRQ，可试算电源并生成带新增电阻的独立评审网表。
+
 ## 直接连接嘉立创 EDA
 
 [编辑器联调录屏](docs/live.mp4) · [操作方法与隔离改值试验](docs/editor.md) · [实测结果](evidence/editor.json)
@@ -86,12 +92,12 @@ python pinguard.py ../viewer_ref/samples/X86-PC-eprj3 examples/x86.json
 1. 保存并同步原理图到 PCB，关闭编辑器后使用离线备份。输入可以是 .eprj3 入口文件、含 pcb 子目录的项目目录、单个 .epcb2 或 UTF-8 Protel2 括号分组网表。多板时直接传具体 .epcb2，只读审查。连接依据 PCB PAD_NET 或网表，不从线段推断，未同步的原理图变化不会反映在 PCB。
 2. 执行 `python pinguard.py BOARD` 列出网络。V3 项目可用 `--net 网络名 --parts` 追踪器件。按 [档案示例](examples/slow.json) 为目标网络声明参数。连接来自工程，电气规格来自用户核对的数据手册，不能用示例值替代。
 3. 执行 `python pinguard.py BOARD PROFILE --html result.html`。对单网络追加 `--net NAME --plan` 可代替 --html 进行内存试算。仅将当前网络的合格候选交给设计者复核。
-4. 已确认的单个上拉电阻才可用 --apply-copy。仅支持独立 V3 目录中具有唯一显式 Value、阻值与档案一致的电阻。复制前确保目录只含该工程。输出包括 project 和 profile.json。新添电阻、移动电源和电平转换电路只做建议或试算，不自动布线。修改后必须核对器件型号、BOM、PCB、容差、同步状态与实测波形。
+4. 已确认的单个上拉电阻才可用 --apply-copy。仅支持独立 V3 目录中具有唯一显式 Value、阻值与档案一致的电阻。复制前确保目录只含该工程。输出包括 project 和 profile.json。工作台可为缺上拉的 .net 生成独立网表草案。不会在画布自动放置、移动电源或布线。修改后必须核对器件型号、BOM、PCB、容差、同步状态与实测波形。
 
 ### 档案和计算约定
 
 - signals 以网络名为键，pins 以 位号.引脚 为键。source 记录数据手册版本、页码、温度、供电与负载条件，缺失信息用空对象。rails 为实际电源网络名到电压的映射。
-- out 推挽输出声明 voh、vol、peak、ioh、iol。od 开漏声明 vol、iol、abs。in 输入声明 vih、vil、abs、load。电压单位 V，电流用 mA 正数，load 取高低状态最坏输入电流绝对值。off 表示审查掉电情形，ioff_safe 仅在已验证时设为 true。pull 指定另一端 other 和 ohm。开漏网络另填 pf 和 rise_ns。
+- out 推挽输出声明 voh、vol、peak、ioh、iol。od 开漏声明 vol、iol、abs。in 输入声明 vih、vil、abs、load，可选 operating_max 表示推荐工作上限。电压单位 V，电流用 mA 正数，load 取高低状态最坏输入电流绝对值。off 表示审查掉电情形，ioff_safe 仅在已验证时设为 true。pull 指定另一端 other 和 ohm。开漏网络另填 pf 和 rise_ns。
 - 高、低裕量分别取 VOH(min) − VIH(min)、VIL(max) − VOL(max)。peak 与 abs 独立比较。并联上拉按等效电阻处理，使用 30% 到 70% 的理想 RC 上升时间 0.8473 × R × C。阻值下限考虑灌电流余量，上限同时考虑上升时间及负载压降。候选从区间内的 E12 标称值选取。
 - 限于共地、非负电压的静态单端数字接口。未覆盖传输线、负瞬态、动态复用、传播延时、复杂双向总线、元件容差及热效应。推挽并联、掉电提示需要结合实际使能时序复核。报告不能替代硬件签核。
 
