@@ -71,4 +71,3 @@ def add_pull(source,profile,net,rail,target,expected=None):
         (stage/"change.json").write_text(json.dumps(change,ensure_ascii=False,indent=2),encoding="utf8")
         stage.rename(target)
     return change
-

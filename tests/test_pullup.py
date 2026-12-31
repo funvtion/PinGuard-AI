@@ -41,4 +41,3 @@ class PullupTest(unittest.TestCase):
         v=self.desk.call(dict(op="scan",case="custom",source=src,profile=EX/"mixed.json"))["version"]
         result=self.desk.call(dict(self.req,version=v))
         self.assertIn("R2.1",result["after"]["results"]["IRQ"]["pins"])
-

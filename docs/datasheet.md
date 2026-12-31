@@ -45,4 +45,3 @@ python datasheet.py out/sn74lvc1g04.pdf --vcc 3.3
 只处理单一 NO_PULL 且试算通过的 .net 输入。输出是评审草案，未分配封装和采购料号，不会在 EDA 画布自动放置器件或生成 PCB 走线。需人工复核后实施。
 
 浏览器回归测试使用 [脚本](../tools/pdf_walkthrough.py)。按工作台指南安装录屏依赖后执行 `python tools/pdf_walkthrough.py out/sn74lvc1g04.pdf`，会更新本页的 MP4。
-

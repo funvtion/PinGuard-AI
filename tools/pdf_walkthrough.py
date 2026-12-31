@@ -77,4 +77,3 @@ with sync_playwright() as pw:
                     str(ROOT/"docs/datasheet.mp4")],check=True)
 server.shutdown()
 print("PDF flow passed")
-

@@ -85,4 +85,3 @@ class SheetTest(unittest.TestCase):
     def test_no_credential_redirect(self):
         with self.assertRaises(ValueError):
             complete("test",{},lambda *a,**k:self.fail())
-

@@ -87,4 +87,3 @@ if __name__=="__main__":
     parser.add_argument("--vcc",type=float,required=True)
     args=parser.parse_args()
     print(json.dumps(scan(args.pdf,args.vcc),ensure_ascii=False,indent=2))
-
