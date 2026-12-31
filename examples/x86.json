@@ -1,0 +1,12 @@
+{
+  "rails": {"+3V3_DUAL": 3.3},
+  "signals": {
+    "SMB_DATA_RESUME": {
+      "pins": {
+        "YR54.2": {"role":"pull","other":"YR54.1","ohm":2200,"source":"X86-PC-eprj3 / 0402WGF2201TCE，电压为网络标称值"},
+        "PCH2.AE54": {},
+        "Q50.3": {}
+      }
+    }
+  }
+}
