@@ -47,7 +47,9 @@ class Studio(unittest.TestCase):
         shutil.copytree(EX/"v3",src)
         v=self.desk.call(dict(op="scan",case="custom",source=src,profile=EX/"slow.json"))["version"]
         file=src/"sch/demo.esch2"
+        self.assertFalse(self.desk.call(dict(op="changed",version=v))["changed"])
         file.write_bytes(file.read_bytes().replace(b"10k",b"15k"))
+        self.assertTrue(self.desk.call(dict(op="changed",version=v))["changed"])
         with self.assertRaises(ValueError):
             self.desk.call(dict(op="apply",version=v,net="SDA",confirm=True))
         row=read(src,EX/"slow.json")[2]["results"]["SDA"]

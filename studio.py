@@ -86,6 +86,17 @@ def explain(name, row, plan, question, cloud):
         return json.load(response)["choices"][0]["message"]["content"]
 
 
+def modification_state(src, profile):
+    root = src.parent if src.is_file() and src.suffix == ".eprj3" else src
+    files = [profile]
+    if root.is_dir():
+        files.extend(root.glob("pcb/**/*.epcb2"))
+        files.extend(root.glob("sch/**/*.esch2"))
+    else:
+        files.append(src)
+    return sorted((str(f),f.stat().st_mtime_ns,f.stat().st_size) for f in files)
+
+
 class Desk:
     def __init__(self, out):
         self.out = out
@@ -117,7 +128,11 @@ class Desk:
                 source,profile = CASES[req["case"]]
             if not source.exists():
                 raise ValueError("未找到工程，请按 README 下载官方示例或导入本地文件")
+            stamp=modification_state(source,profile)
             state = read(source,profile)
+            if modification_state(source,profile)!=stamp:
+                raise ValueError("工程正在写入，请保存完成后重试")
+            self.stamp=stamp
             self.src,self.profile,self.snapshot = source,profile,state
             self.version = secrets.token_hex(12)
             return dict(version=self.version,report=state[2],source=source.name,
@@ -125,6 +140,8 @@ class Desk:
         if self.snapshot is None or req.get("version")!=self.version:
             raise ValueError("审查快照已失效，请重新检查")
         board,data,report = self.snapshot
+        if op=="changed":
+            return dict(changed=self.stamp!=modification_state(self.src,self.profile))
         if op=="export":
             return dict(html=render(report))
         net = req["net"]
@@ -152,6 +169,7 @@ class Desk:
             self.version=secrets.token_hex(12)
             self.snapshot=read(dest/"project",dest/"profile.json")
             self.src,self.profile=dest/"project",dest/"profile.json"
+            self.stamp=modification_state(self.src,self.profile)
             return dict(after=after,version=self.version,warning=change["warning"],path=str(dest))
         raise ValueError("该操作不可用，请核对候选和确认状态")
 

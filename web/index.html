@@ -6,7 +6,7 @@
 <main>
 <section class="toolbar"><label for="case">工程来源</label><select id="case"><option value="slow">SDA 上升过慢 · V3 教学片段</option><option value="mixed">多故障 · 串口与开漏接口</option><option value="unknown">缺少参数 · UART</option><option value="clean">正常通信 · UART</option><option value="x86">官方示例 · X86-PC-eprj3</option><option value="custom">导入本地工程…</option></select>
 <button id="scan" class="primary">重新检查</button><button id="export">导出报告 ↓</button></section>
-<div id="custom" hidden><input id="source" placeholder="工程目录 / .eprj3 / .epcb2 / .net"><button id="pickSource">选择工程</button><input id="profile" placeholder="引脚档案 .json"><button id="pickProfile">选择档案</button></div>
+<div id="custom" hidden><input id="source" placeholder="工程目录 / .eprj3 / .epcb2 / .net"><button id="pickSource">选择工程</button><input id="profile" placeholder="引脚档案 .json"><button id="pickProfile">选择档案</button><label><input type="checkbox" id="watch"> 保存后自动检查</label></div>
 <div role="status" id="status"></div>
 <section class="columns">
 <aside><h3>审查范围</h3><div id="stats"></div><input id="search" placeholder="搜索网络或位号" aria-label="搜索网络"><nav></nav><footer>仅核验档案声明的工况。未覆盖网络仍需独立验证。</footer></aside>

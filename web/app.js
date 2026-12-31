@@ -153,3 +153,14 @@ $('#ask').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preve
 document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>ask(b.textContent))
 scan()
 
+
+setInterval(async()=>{
+  if(working||!state||state.fixed||!$('#watch').checked||$('#custom').hidden||$('dialog').open||$('#ask').value)return
+  const version=state.version
+  try{
+    const result=await api('changed')
+    if(result.changed&&version===state?.version&&!working&&!$('dialog').open)await scan()
+  }catch(e){
+    if(version===state?.version){$('#watch').checked=false;statusLine('已停止监看 · '+e.message)}
+  }
+},3000)

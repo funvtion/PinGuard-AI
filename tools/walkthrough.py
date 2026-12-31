@@ -79,9 +79,17 @@ with sync_playwright() as pw:
     if not record:
         page.select_option("#case","custom")
         page.fill("#source","examples/clean.net")
-        page.fill("#profile","examples/clean.json")
+        import json
+        temp = output/"live.json"
+        settings=json.loads((ROOT/"examples/clean.json").read_text(encoding="utf8"))
+        temp.write_text(json.dumps(settings))
+        page.fill("#profile",str(temp))
+        page.check("#watch")
         click("#scan")
         expect(page.locator("#content")).to_contain_text("0.6 V")
+        settings["signals"]["UART"]["pins"]["U1.1"]["voh"]=2.5
+        temp.write_text(json.dumps(settings))
+        expect(page.locator("#content")).to_contain_text("0.2 V",timeout=9000)
         page.set_viewport_size(dict(width=390,height=844))
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
     video=page.video
