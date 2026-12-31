@@ -89,6 +89,14 @@ function draw(){
   if(row.range_ohm)html+='<p>可用上拉范围　'+row.range_ohm.map(esc).join(' – ')+' Ω</p>'
   let parts=Object.entries(r.parts).filter(([ref])=>row.pins.some(x=>x.startsWith(ref+'.')))
   if(parts.length)html+='<details '+(row.pulls.length&&row.pins.length>2&&!row.candidate&&!old?'open':'')+'><summary>原理图器件与阻值</summary>'+parts.map(([ref,values])=>'<p>'+esc(ref)+'　'+esc(values[0].device)+'　'+esc(values[0].value)+(values[0].inherited?' · 库继承':'')+'</p>').join('')+'</details>'
+  if(row.references)for(let [pin,ref] of Object.entries(row.references))html+='<footer>'+esc(pin)+' · '+esc(ref)+'</footer>'
+  if(!state.live&&!state.fixed&&row.unprofiled?.length){
+    html+='<section class="sheet"><h3>从 PDF 补充输入引脚</h3><small>仅在本机解析。请核对器件型号、封装、输入方向和供电范围。</small>'+
+      '<div class="fields"><select id="pin" aria-label="缺少资料的引脚">'+row.unprofiled.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select>'+
+      '<label>供电 V <input type="number" id="vcc" min="0.01" step="0.01" value="3.3"></label></div>'+
+      '<div class="fields"><input id="pdf" aria-label="手册路径" placeholder="本机数据手册路径"><button id="browsePDF">选择 PDF</button></div>'+
+      '<button id="extract">提取参数</button><div id="evidence"></div></section>'
+  }
   if(old)html+='<footer>'+esc(state.warning)+'<br>副本目录　'+esc(state.path)+'</footer>'
   if(row.candidate&&!state.fixed)html+='<button id="apply" class="primary">创建修复副本 · '+esc(row.candidate.ohm)+' Ω</button>'
   $('#content').innerHTML=html
@@ -112,10 +120,48 @@ function draw(){
       $('#targets').append(button)
     }
   }
+  if($('#extract'))bindSheet()
   if($('#apply'))$('#apply').onclick=()=>{
     $('#summary').textContent=net+' · '+row.candidate.pin+'　'+row.pulls[0].ohm+' Ω → '+row.candidate.ohm+' Ω'
     $('dialog').showModal()
   }
+}
+function bindSheet(){
+  const discard=()=>$('#evidence').replaceChildren()
+  for(let id of ['#pdf','#pin','#vcc'])$(id).oninput=discard
+  $('#browsePDF').onclick=()=>busy(async()=>{
+    const r=await api('browse',{field:'datasheet'})
+    if(r.path){discard();$('#pdf').value=r.path}
+  })
+  $('#extract').onclick=()=>busy(async()=>{
+    discard()
+    const pin=$('#pin').value
+    statusLine('正在本机解析 PDF…')
+    const r=await api('datasheet',{pin,file:$('#pdf').value,vcc:Number($('#vcc').value)})
+    const labels={vih:'高门限',vil:'低门限',operating_max:'工作上限',abs:'绝对最大值',load:'输入电流幅值'}
+    let html='<p><b>'+esc(r.file)+'</b> · '+esc(r.supply)+' V</p>'
+    for(let [key,list] of Object.entries(r.evidence)){
+      const value=r.values[key]
+      html+='<div class="datum"><b>'+labels[key]+'</b><span>'+(value==null?'待核对':value+(key==='load'?' mA':' V'))+'</span><small>'+
+        list.map(item=>'第 '+item.page+' 页 · '+esc(item.line)).join('<br>')+'</small></div>'
+    }
+    if(r.unresolved.length)html+='<p>候选缺失或冲突，不能自动补齐。请人工核对原始表格。</p>'
+    else html+='<label><input type="checkbox" id="verified"> 已核对 '+esc(pin)+' 为该型号输入端，页码、工况和数值适用</label><button class="primary" id="adopt">另存档案并复查</button>'
+    $('#evidence').innerHTML=html
+    statusLine('候选参数尚未写入 · 请核对手册原文')
+    if($('#adopt'))$('#adopt').onclick=async()=>{
+      if(!$('#verified').checked)return statusLine('请先核对输入引脚、工况和参数')
+      let saved
+      await busy(async()=>{saved=await api('confirm_sheet',{pin,confirm:true})})
+      if(!saved)return
+      $('#case').value='custom'
+      $('#case').onchange()
+      $('#source').value=saved.source
+      $('#profile').value=saved.path
+      await scan()
+      if(state)statusLine('已复查新档案 · 原始文件未改动 · '+saved.path)
+    }
+  })
 }
 function clear(){
   state=null;net=null
@@ -192,7 +238,12 @@ function ask(q){return busy(async()=>{
   const cloud=$('#cloud').checked
   message('你',q,true)
   $('#ask').value=''
-  let r=await api('ask',{question:q,cloud})
+  if(cloud)message('模型请求','已发送所选网络证据，等待回答…')
+  let r
+  try{r=await api('ask',{question:q,cloud})}catch(e){
+    message('请求失败',e.message+'。未自动重试。')
+    throw e
+  }
   net=r.net;state.plans??=Object.create(null);state.plans[net]=r.plan;draw()
   message((cloud?state.model:'本地规则')+' · '+net,r.reply)
 })}
@@ -203,7 +254,7 @@ scan()
 
 
 setInterval(async()=>{
-  if(working||!state||state.fixed||!$('#watch').checked||$('#custom').hidden||$('dialog').open||$('#ask').value)return
+  if(working||!state||state.fixed||!$('#watch').checked||$('#custom').hidden||$('dialog').open||$('#ask').value||$('#pdf')?.value)return
   const version=state.version
   try{
     const result=await api('changed')

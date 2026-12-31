@@ -40,6 +40,9 @@ def review(board,profile,src=None,live_parts=None):
         parts={r:live_parts[r] for r in refs if r in live_parts}
     for name,row in rows.items():
         spec = data["signals"][name]
+        row["unprofiled"] = [pin for pin in row["pins"] if not spec["pins"].get(pin)]
+        row["references"] = {pin:a["source"] for pin,a in spec["pins"].items()
+                             if a.get("source") and "operating_max" in a}
         row["limit"] = spec.get("rise_ns")
         row["pf"] = spec.get("pf")
         row["pulls"] = []
@@ -176,6 +179,8 @@ class Desk:
         net = req["net"]
         row = report["results"][net]
         if op=="datasheet":
+            if self.live or self.src is None:
+                raise ValueError("请在文件模式中提取参数")
             pin=req["pin"]
             attrs=data["signals"][net]["pins"].get(pin,{})
             if pin not in row["pins"] or attrs:
