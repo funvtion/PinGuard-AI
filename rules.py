@@ -50,6 +50,8 @@ def check(board, profile, *, explore=False):
                 elif role == "in":
                     for k in ["vil", "vih", "abs", "load"]:
                         num(a, k)
+                    if "operating_max" in a and not a["vih"]<=num(a,"operating_max")<=a["abs"]:
+                        raise ValueError(f"{p} 工作上限矛盾")
                     if not a["vil"] < a["vih"] <= a["abs"]:
                         raise ValueError(f"{p} 门限参数矛盾")
                     inputs.append((p, a))
@@ -78,6 +80,8 @@ def check(board, profile, *, explore=False):
             for p, v in high:
                 if v > b["abs"]:
                     flag("OVER", f"{p} → {q}  {v:g} V > {b['abs']:g} V", "改用兼容电源或带方向控制的电平转换器")
+                elif "operating_max" in b and v>b["operating_max"]:
+                    flag("OPERATING", f"{p} → {q}  {v:g} V > 推荐上限 {b['operating_max']:g} V", "未超过绝对最大值仍可能不满足工作条件")
                 if b.get("off") and b.get("ioff_safe") is not True and v > 0:
                     flag("BACKFEED", f"{p} → {q} 掉电仍有 {v:g} V", "核实掉电容忍规格或增加隔离")
         for p, a in drivers:
