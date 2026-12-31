@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+import editor
 from board import read_board
 from plan import propose
 from repair import repair, resistor
@@ -24,12 +25,17 @@ CASES["x86"] = (ROOT.parent/"viewer_ref/samples/X86-PC-eprj3", EX/"x86.json")
 
 
 def read(src, profile):
-    board = read_board(src)
+    return review(read_board(src),profile,src)
+
+
+def review(board,profile,src=None,live_parts=None):
     data = json.loads(profile.read_text(encoding="utf-8-sig"))
     rows = check(board, data)
-    v3 = src.is_dir() or src.suffix == ".eprj3"
+    v3 = src is not None and (src.is_dir() or src.suffix == ".eprj3")
     refs = {pin.rsplit(".",1)[0] for row in rows.values() for pin in row["pins"]}
     parts = inspect_parts(src, refs) if v3 else {}
+    if live_parts is not None:
+        parts={r:live_parts[r] for r in refs if r in live_parts}
     for name,row in rows.items():
         spec = data["signals"][name]
         row["limit"] = spec.get("rise_ns")
@@ -44,14 +50,14 @@ def read(src, profile):
             value = part[0].get("value") if len(part)==1 else None
             rail = next((n for n,p in board.items() if a.get("other") in p),None)
             row["pulls"].append(dict(ref=ref, rail=rail, ohm=a.get("ohm"), value=value))
-            if v3:
+            if v3 or live_parts is not None:
                 try:
                     same = resistor(value) == a.get("ohm")
                 except ValueError:
                     same = False
                 if not same:
                     row["findings"].append(dict(code="VALUE",evidence=f"{ref} 工程阻值 {value} 与档案无法匹配",action="先核对工程与档案"))
-                if not same or part[0]["inherited"]:
+                if not same or part[0].get("inherited"):
                     row.pop("candidate",None)
         if not v3:
             row.pop("candidate",None)
@@ -101,6 +107,7 @@ class Desk:
     def __init__(self, out):
         self.out = out
         self.snapshot = None
+        self.live = None
         self.version = None
         self.lock = threading.Lock()
 
@@ -117,6 +124,30 @@ class Desk:
                 return dict(path=filedialog.askopenfilename(parent=win,filetypes=[("PinGuard",types)]))
             finally:
                 win.destroy()
+        if op=="sessions":
+            return dict(windows=editor.sessions())
+        if op=="scan" and req["case"]=="live":
+            session=req.get("session")
+            if not session or session not in {s["id"] for s in editor.sessions()}:
+                raise ValueError("请刷新窗口列表并选择已打开的 EDA 窗口")
+            profile=Path(req["profile"]).resolve()
+            if profile.suffix.lower()!=".json" or not profile.is_file():
+                raise ValueError("请选择对应的 JSON 引脚档案")
+            pins,context=editor.capture(session)
+            state=review(pins,profile,live_parts=context.pop("parts"))
+            if req.get("compare"):
+                pcb=Path(req["compare"]).resolve()
+                if not pcb.is_dir() and pcb.suffix.lower() not in (".epcb2",".eprj3"):
+                    raise ValueError("请选择 PCB 或 V3 工程")
+                delta=editor.compare(pins,read_board(pcb))
+                for side in ("schematic_only","pcb_only"):
+                    delta[side]=[dict(net=r["net"],count=len(r["pins"]),sample=r["pins"][:6]) for r in delta[side]]
+                state[2]["comparison"]=delta
+            self.version=secrets.token_hex(12)
+            self.live=(session,context)
+            self.src,self.profile,self.snapshot=None,profile,state
+            return dict(version=self.version,report=state[2],source="编辑器 · "+context["page"],
+                        live=True,model=os.getenv("PINGUARD_MODEL") if os.getenv("PINGUARD_CHAT_URL") else None)
         if op == "scan":
             if req["case"] == "custom":
                 if not req.get("source") or not req.get("profile"):
@@ -132,6 +163,7 @@ class Desk:
             state = read(source,profile)
             if modification_state(source,profile)!=stamp:
                 raise ValueError("工程正在写入，请保存完成后重试")
+            self.live=None
             self.stamp=stamp
             self.src,self.profile,self.snapshot = source,profile,state
             self.version = secrets.token_hex(12)
@@ -140,12 +172,19 @@ class Desk:
         if self.snapshot is None or req.get("version")!=self.version:
             raise ValueError("审查快照已失效，请重新检查")
         board,data,report = self.snapshot
+        if self.live and op in ("apply","changed"):
+            raise ValueError("编辑器连接仅用于检查和定位，请重新读取")
         if op=="changed":
             return dict(changed=self.stamp!=modification_state(self.src,self.profile))
         if op=="export":
             return dict(html=render(report))
         net = req["net"]
         row = report["results"][net]
+        if op=="locate" and self.live:
+            ref=req["ref"]
+            if ref not in {p.rsplit(".",1)[0] for p in row["pins"]}:
+                raise ValueError("器件不属于当前网络")
+            return editor.locate(*self.live,ref)
         if op=="ask":
             q = req["question"].strip()
             if not q or len(q)>1200:

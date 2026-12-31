@@ -92,12 +92,32 @@ return {ref,id,page:page.name};
 """
 
 
+def component_values(text):
+    """Read the alternating key/value pairs of JLCEDA Protel2 component blocks."""
+    parts={}
+    block=None
+    for line in text.lstrip("\ufeff").replace("\r\n","\n").splitlines():
+        line=line.strip()
+        if line=="[":
+            block=[]
+        elif line=="]" and block is not None:
+            fields=dict(zip(block[::2],block[1::2]))
+            ref=fields.get("DESIGNATOR")
+            if ref:
+                parts.setdefault(ref,[]).append(dict(device=fields.get("PARTTYPE"),value=fields.get("Value")))
+            block=None
+        elif block is not None:
+            block.append(line)
+    return parts
+
+
 def capture(session):
     from board import parse_protel, group_pins
     result = invoke(session, EXPORT)
     if not isinstance(result,dict) or not all(result.get(k) for k in ("text","project","page","tab")):
         raise ValueError("未返回完整图页信息")
     text = result.pop("text")
+    result["parts"]=component_values(text)
     return group_pins(parse_protel(text)), result
 
 

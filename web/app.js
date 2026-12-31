@@ -53,7 +53,7 @@ function circuit(row,title){
    '<g fill="none" stroke="#007c70" stroke-width="2.5"><path d="M202 32h36m-18 0v14l-7 5 14 9-14 9 14 9-14 9 7 5v37M107 129h226"/><circle cx="220" cy="129" r="4" fill="#007c70"/>'+
    '<rect x="9" y="108" width="98" height="42" rx="7" fill="white"/><rect x="333" y="108" width="98" height="42" rx="7" fill="white"/></g>'+
    '<g fill="#143249" font-family="Consolas,monospace" font-size="16" text-anchor="middle">'+
-   '<text x="220" y="22">'+esc(p.rail)+'</text><text x="247" y="75" text-anchor="start">'+esc(p.ref)+' · '+esc(p.ohm)+' Ω</text>'+
+   '<text x="220" y="22">'+esc(p.rail)+'</text><text x="247" y="75" text-anchor="start">'+esc(p.ref)+' · '+esc(p.value||p.ohm+' Ω')+'</text>'+
    '<text x="58" y="134">'+esc(ends[0])+'</text><text x="382" y="134">'+esc(ends[1])+'</text><text x="220" y="156">'+esc(net)+'</text></g></svg></figure>'
 }
 function metric(label,v){return '<div><small>'+esc(label)+'</small><b>'+esc(v)+'</b></div>'}
@@ -61,6 +61,14 @@ function draw(){
   nav()
   let r=state.report,row=r.results[net], old=state.fixed?.results[net],m=row.margins[0]
   let html='<div class="row"><h2>'+esc(net)+'</h2>'+badge(row.findings.length)+'</div><div class="muted">'+row.pins.map(esc).join('　·　')+'</div>'
+  const delta=r.comparison
+  if(delta){
+    const items=(side)=>delta[side].map(d=>'<p>'+esc(d.net)+' · '+d.count+' 个端点<br><small>'+d.sample.map(esc).join('　')+'</small></p>').join('')
+    html+='<details><summary>全板对比 · 完全一致 '+delta.exact+' · 仅名称不同 '+delta.renamed+' · 待核实 '+delta.schematic_only.length+' / '+delta.pcb_only.length+'</summary><small>按完整端点集合匹配，以下各列最多展示每组前六个端点。差异需结合实际装配核对。</small><div class="compare"><div><b>原理图</b>'+items('schematic_only')+'</div><div><b>PCB</b>'+items('pcb_only')+'</div></div></details>'
+  }
+  if(state.live){
+    html+='<div id="targets"></div>'
+  }
   if(old)html+='<div class="compare">'+circuit(old,'修改前')+circuit(row,'副本读回')+'</div>'
   else html+=circuit(row,'当前工程')
   let metrics=''
@@ -84,6 +92,19 @@ function draw(){
   if(old)html+='<footer>'+esc(state.warning)+'<br>副本目录　'+esc(state.path)+'</footer>'
   if(row.candidate&&!state.fixed)html+='<button id="apply" class="primary">创建修复副本 · '+esc(row.candidate.ohm)+' Ω</button>'
   $('#content').innerHTML=html
+  if(state.live){
+    const refs=new Set(row.pins.map(pin=>pin.slice(0,pin.lastIndexOf('.'))))
+    for(let ref of refs){
+      const button=document.createElement('button')
+      button.textContent='定位 '+ref
+      button.onclick=()=>busy(async()=>{
+        statusLine('正在定位 '+ref+'…')
+        let result=await api('locate',{ref})
+        statusLine('已选中 '+result.ref+' · '+result.page)
+      })
+      $('#targets').append(button)
+    }
+  }
   if($('#apply'))$('#apply').onclick=()=>{
     $('#summary').textContent=net+' · '+row.candidate.pin+'　'+row.pulls[0].ohm+' Ω → '+row.candidate.ohm+' Ω'
     $('dialog').showModal()
@@ -101,16 +122,36 @@ function clear(){
 function scan(){return busy(async()=>{
   clear()
   statusLine('正在读取工程与档案…')
-  state=await api('scan',{case:$('#case').value,source:$('#source').value,profile:$('#profile').value})
+  state=await api('scan',{case:$('#case').value,session:$('#windows').value,compare:$('#compare').value,source:$('#source').value,profile:$('#profile').value})
   net=Object.keys(state.report.results)[0]
   $('#cloudbox').hidden=!state.model
-  statusLine(state.source+'　/　已从磁盘读取 · '+Object.values(state.report.results).reduce((n,x)=>n+x.findings.length,0)+' 条提示')
+  statusLine(state.source+(state.live?'　/　已从画布读取 · ':'　/　已从磁盘读取 · ')+Object.values(state.report.results).reduce((n,x)=>n+x.findings.length,0)+' 条提示')
   message('本地规则','可以指定网络，例如“检查 UART”或“比较 IRQ 上拉方案”。修改工程需要单独确认。')
   draw()
 })}
+function discover(){return busy(async()=>{
+  clear()
+  $('#windows').replaceChildren()
+  statusLine('查询嘉立创 EDA 会话中…')
+  const {windows}=await api('sessions')
+  for(const w of windows)$('#windows').add(new Option((w.hidden?'后台 · ':'')+w.title,w.id))
+  statusLine(windows.length?'选择窗口及 JSON 档案后点击重新检查':'未找到窗口，请在专业版中打开原理图后刷新')
+})}
+$('#discover').onclick=discover
+$('#windows').onchange=clear
+$('#compare').oninput=clear
+$('#pickBoard').onclick=()=>busy(async()=>{
+  const r=await api('browse',{field:'source'})
+  if(r.path){clear();$('#compare').value=r.path}
+})
 $('#case').onchange=()=>{
   clear()
-  $('#custom').hidden=$('#case').value!=='custom'
+  const live=$('#case').value==='live'
+  $('#live').hidden=!live
+  for(const q of ['#source','#pickSource','#watchBox'])$(q).hidden=live
+  $('#watch').checked=false
+  $('#custom').hidden=!live&&$('#case').value!=='custom'
+  if(live)return discover()
   if($('#custom').hidden)scan()
   else statusLine('选择已保存的工程和参数档案后点击检查。')
 }
