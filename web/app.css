@@ -42,3 +42,5 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--teal)}[hidden]{display:
 .sheet{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}.fields,.datum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
 #vcc{width:92px}#pdf{flex:1}.datum{background:#f4f8fa;padding:10px 14px;border-radius:8px}.datum small{width:100%}
 .datum span{margin-left:auto;color:var(--teal);font-weight:bold}#evidence p,#adopt{margin:14px 0}
+
+.missing{padding:42px 6px;text-align:center;color:#a3480b}.trial button{margin-top:8px}#evidence label{display:block;margin:12px 0}

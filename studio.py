@@ -14,6 +14,7 @@ from copy import deepcopy
 import editor
 from board import read_board
 from plan import propose
+from pullup import add_pull
 from repair import repair, resistor
 from report import render
 from rules import check
@@ -165,7 +166,7 @@ class Desk:
             self.stamp=stamp
             self.src,self.profile,self.snapshot = source,profile,state
             self.version = secrets.token_hex(12)
-            return dict(version=self.version,report=state[2],source=source.name,
+            return dict(version=self.version,report=state[2],source=source.name,can_add=source.suffix.lower()==".net",
                         model=model_name())
         if self.snapshot is None or req.get("version")!=self.version:
             raise ValueError("审查快照已失效，请重新检查")
@@ -228,6 +229,16 @@ class Desk:
             for t in plan.get("trials",[]):
                 t["volts"]=data["rails"][t["rail"]]
             return dict(net=net,plan=plan,reply=explain(net,row,plan,q,req.get("cloud")))
+        if op=="add_pull" and req.get("confirm") is True and not self.live:
+            if self.stamp!=modification_state(self.src,self.profile) or read(self.src,self.profile)!=self.snapshot:
+                raise ValueError("工程或档案已变化，请重新检查")
+            dest=self.out/("pull-"+secrets.token_hex(5))
+            change=add_pull(self.src,data,net,req["rail"],dest,expected=board)
+            self.src,self.profile=dest/"review.net",dest/"profile.json"
+            self.snapshot=read(self.src,self.profile)
+            self.stamp=modification_state(self.src,self.profile)
+            self.version=secrets.token_hex(12)
+            return dict(version=self.version,path=str(dest),after=self.snapshot[2],warning=change["warning"])
         if op=="apply" and req.get("confirm") is True and row.get("candidate"):
             if read(self.src,self.profile)!=self.snapshot:
                 raise ValueError("工程或参数已变化，请重新检查")

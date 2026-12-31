@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q)
 const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const token=location.hash.slice(1)
-let state,net,working=false
+let state,net,working=false,addRail=null
 const statusLine=s=>$('#status').textContent=s
 async function api(op,params={}){
   const r=await fetch('/api',{method:'POST',headers:{'X-PinGuard':token,'Content-Type':'application/json'},
@@ -46,6 +46,7 @@ function nav(){
   }
 }
 function circuit(row,title){
+  if(!row.pulls.length&&row.findings.some(f=>f.code==='NO_PULL'))return '<figure><figcaption>'+esc(title)+' · 开漏网络</figcaption><div class="missing">'+row.pins.map(esc).join(' — ')+'<br>缺少上拉电阻</div></figure>'
   if(row.pulls.length!==1)return ''
   let p=row.pulls[0], ends=row.pins.filter(x=>!x.startsWith(p.ref+'.'))
   if(ends.length!==2)return ''
@@ -72,7 +73,7 @@ function draw(){
   if(old)html+='<div class="compare">'+circuit(old,'修改前')+circuit(row,'副本读回')+'</div>'
   else html+=circuit(row,'当前工程')
   let metrics=''
-  if(old)metrics+=metric('修改前',old.rise_ns+' ns')
+  if(old)metrics+=metric('修改前',old.rise_ns==null?'缺少上拉':old.rise_ns+' ns')
   if(row.rise_ns!=null)metrics+=metric(old?'修改后':'上升时间',row.rise_ns+' ns')+metric('时间上限',row.limit+' ns')
   if(m&&!old)metrics+=metric('高电平裕量',m.nmh==null?'—':m.nmh+' V')+metric('低电平裕量',m.nml+' V')
   if(metrics)html+='<div class="metrics">'+metrics+'</div>'
@@ -81,9 +82,9 @@ function draw(){
   let trials=state.plans?.[net]?.trials
   if(trials?.length&&!old){
     html+='<h3>上拉试算 · 仅在内存中比较</h3>'
-    for(let t of trials){
+    for(let [index,t] of trials.entries()){
       let summary=t.accepted?t.ohm+' Ω · '+t.verified.rise_ns+' ns':t.reasons.map(i=>esc(i.evidence)).join('<br>')
-      html+='<div class="trial"><span class="badge '+(t.accepted?'':'risk')+'">'+esc(t.rail)+' · '+esc(t.volts)+' V</span><div><b>'+(t.accepted?'候选方案':'排除')+'</b><br>'+summary+'</div></div>'
+      html+='<div class="trial"><span class="badge '+(t.accepted?'':'risk')+'">'+esc(t.rail)+' · '+esc(t.volts)+' V</span><div><b>'+(t.accepted?'候选方案':'排除')+'</b><br>'+summary+(state.can_add&&t.accepted&&row.findings.length===1&&row.findings[0].code==='NO_PULL'?'<br><button data-add="'+index+'">在网表副本添加上拉</button>':'')+'</div></div>'
     }
   }
   if(row.range_ohm)html+='<p>可用上拉范围　'+row.range_ohm.map(esc).join(' – ')+' Ω</p>'
@@ -121,7 +122,16 @@ function draw(){
     }
   }
   if($('#extract'))bindSheet()
+  document.querySelectorAll('[data-add]').forEach(button=>button.onclick=()=>{
+    let t=trials[Number(button.dataset.add)]
+    addRail=t.rail
+    $('#summary').textContent=net+' → '+t.ohm+' Ω → '+t.rail+' ('+t.volts+' V)'
+    $('#warning').textContent='创建独立网表和档案草案。未指定封装和料号，不改原理图与 PCB。'
+    $('dialog').showModal()
+  })
   if($('#apply'))$('#apply').onclick=()=>{
+    addRail=null
+    $('#warning').textContent='仅写原理图副本 Value。实际料号、BOM 与 PCB 仍需人工同步。'
     $('#summary').textContent=net+' · '+row.candidate.pin+'　'+row.pulls[0].ohm+' Ω → '+row.candidate.ohm+' Ω'
     $('dialog').showModal()
   }
@@ -221,11 +231,11 @@ $('#cancel').onclick=()=>$('dialog').close()
 $('#confirm').onclick=()=>busy(async()=>{
   $('dialog').close()
   statusLine('正在创建副本并重新读取…')
-  let r=await api('apply',{confirm:true})
+  let r=await api(addRail===null?'apply':'add_pull',{confirm:true,rail:addRail})
   state.version=r.version;state.plans=null;state.fixed=state.report;state.report=r.after;state.path=r.path;state.warning=r.warning
   draw()
   statusLine('已完成副本复验 · 原始工程未改动 · 重新检查可返回原工程')
-  message('副本读回',net+' 已复验。请在 EDA 中检查料号及同步状态。')
+  message('副本读回',net+' 已复验。'+r.warning)
 })
 $('#export').onclick=()=>busy(async()=>{
   let r=await api('export'),a=document.createElement('a')
