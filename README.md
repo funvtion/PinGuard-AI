@@ -6,6 +6,14 @@
 
 一条 UART 线的逻辑高电平裕量可以为正，同时接收端已经过压。PinGuard 让 Codex 沿实际网络核对端点，分别检查逻辑门限、耐压、掉电、驱动和开漏上拉。模型选择检查、试算或副本修改工具，Python 返回可复算的证据。资料不足时标为待核实。
 
+## 打开可视化工作台
+
+Windows 双击 **启动工作台.cmd**，或在仓库根目录运行 `python studio.py`。选择多故障案例，提问“IRQ 可以上拉到 5 V 吗？”，再切换到 SDA 案例查看修复前后的连接及重新计算的上升时间。
+
+[67 秒工作台实操录屏](docs/workbench.mp4) · [使用指南、文件联动与可选模型](docs/studio.md)
+
+![PinGuard 工作台副本复验](docs/workbench.png)
+
 ## 快速运行
 
 需要 Python 3.10+ 和 Git。检查工具只用标准库，Windows 可将 python 换成 py -3。所有命令在仓库根目录运行。
