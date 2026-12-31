@@ -1,6 +1,7 @@
 {
   "rails": {
-    "VDD": 3.3
+    "VDD": 3.3,
+    "USB": 5
   },
   "signals": {
     "UART": {

@@ -13,10 +13,13 @@ def run():
     parser.add_argument("board")
     parser.add_argument("profile", nargs="?")
     parser.add_argument("--net")
+    parser.add_argument("--plan", action="store_true")
     parser.add_argument("--parts", action="store_true")
     parser.add_argument("--apply-copy", metavar="NEW_DIR")
     parser.add_argument("--html", metavar="NEW_FILE")
     args = parser.parse_args()
+    if args.plan and (not args.profile or not args.net or args.apply_copy or args.html or args.parts):
+        parser.error("--plan 仅用于已指定档案和网络的只读试算")
     board = read_board(args.board)
     if args.parts:
         if not args.net or args.profile or args.apply_copy or args.html:
@@ -29,6 +32,9 @@ def run():
             parser.error("请提供档案")
         return board if not args.net else {args.net:board[args.net]}
     profile = json.loads(Path(args.profile).read_text(encoding="utf-8-sig"))
+    if args.plan:
+        from plan import propose
+        return propose(board, profile, args.net)
     if args.apply_copy:
         if not args.net or args.html:
             parser.error("修改副本需要 --net，报告请在复验阶段生成")

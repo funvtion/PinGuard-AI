@@ -9,7 +9,7 @@ def num(obj, key, positive=False):
     return v
 
 
-def check(board, profile):
+def check(board, profile, *, explore=False):
     loc = {p: n for n, pins in board.items() for p in pins}
     results = {}
     if not profile["signals"]:
@@ -116,7 +116,7 @@ def check(board, profile):
                         flag("NO_RANGE", name, "无可用上拉范围，调整电容、速率或驱动器")
                     else:
                         row["range_ohm"] = [round(lo, 3), round(hi, 3)]
-                        if not pp and inputs and issues and all(i["code"] in {"SLOW","DRIVE","HIGH"} for i in issues):
+                        if not pp and inputs and (issues or explore) and all(i["code"] in {"SLOW","DRIVE","HIGH"} for i in issues):
                             choices = [x*10**k for k in range(6) for x in (10,12,15,18,22,27,33,39,47,56,68,82) if lo < x*10**k < hi]
                             if choices:
                                 row["candidate"] = dict(pin=p, ohm=choices[len(choices)//2])

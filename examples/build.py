@@ -13,7 +13,11 @@ def save(name, signals):
     nets = {k:list(v["pins"]) for k,v in signals.items()}
     if "SDA" in nets:
         nets["VDD"] = ["R1.2","J1.1"]
-    data = dict(rails={"VDD":3.3}, signals=signals)
+    rails = {"VDD":3.3}
+    if name == "mixed":
+        rails["USB"] = 5
+        nets.update(VDD=["J1.1"], USB=["J1.2"])
+    data = dict(rails=rails, signals=signals)
     (base/f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
     text = "".join("(\n"+n+"\n"+"".join(p.replace(".", "-")+"\n" for p in pins)+")\n" for n,pins in nets.items())
     (base/f"{name}.net").write_text(text, encoding="utf8")

@@ -116,3 +116,17 @@ class Review(unittest.TestCase):
         self.assertAlmostEqual(r["rise_ns"],423.65)
         self.assertNotIn("candidate",r)
 
+
+    def test_trial(self):
+        from plan import propose
+        board = read_board("examples/mixed.net")
+        a = load("mixed")
+        trial = propose(board,a,"IRQ")
+        self.assertEqual([t["accepted"] for t in trial["trials"]],[True,False])
+        self.assertIn("NO_PULL",codes(check(board,a)))
+        self.assertIn("SN74LVC1T45",propose(board,a,"UART")["translator_review"][0])
+
+    def test_hold(self):
+        from plan import propose
+        b = read_board("examples/unknown.net")
+        self.assertIn("hold",propose(b,load("unknown"),"UART"))
